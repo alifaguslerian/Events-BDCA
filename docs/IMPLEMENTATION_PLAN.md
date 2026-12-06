@@ -207,14 +207,16 @@ This document is the step-by-step execution roadmap for coding agents. Work **st
 - Build manual participant correction (`PATCH /api/admin/participants/[id]`, `requireSuperAdmin()`): transactional edit of `nim`, `whatsapp`, `fullName`, `email` with unique constraint handling and mandatory **before/after** snapshot logged to `audit_logs`.
 
 ### Expected Files
-- `src/app/api/admin/users/route.ts`, `src/app/api/admin/participants/[id]/route.ts`
-- `src/app/admin/users/page.tsx`, `src/app/admin/audit-logs/page.tsx`
+- `src/lib/validators/admin.ts`, `src/lib/services/users.ts`, `src/lib/services/participants.ts`, `src/lib/services/audit.ts`
+- `src/app/api/admin/users/route.ts`, `src/app/api/admin/users/[id]/route.ts`, `src/app/api/admin/audit-logs/route.ts`, `src/app/api/admin/participants/[id]/route.ts`
+- `src/app/admin/(dashboard)/users/page.tsx`, `src/app/admin/(dashboard)/audit-logs/page.tsx`
+- `src/components/admin/users-manager.tsx`, `src/components/admin/audit-logs-viewer.tsx`, `src/components/admin/participant-correction-modal.tsx`
 
 ### Checklist & Acceptance Criteria
-- [ ] `COMMITTEE` users receive HTTP `403 Forbidden` on all `SUPER_ADMIN` API routes and cannot access `/admin/users` or `/admin/audit-logs`.
-- [ ] Deactivating a `COMMITTEE` account immediately invalidates their active session.
-- [ ] Last `SUPER_ADMIN` cannot be deactivated or demoted.
-- [ ] Participant manual corrections record `before` and `after` values in `audit_logs`.
+- [x] `COMMITTEE` users receive HTTP `403 Forbidden` on all `SUPER_ADMIN` API routes and cannot access `/admin/users` or `/admin/audit-logs`.
+- [x] Deactivating a `COMMITTEE` account immediately invalidates their active session.
+- [x] Last `SUPER_ADMIN` cannot be deactivated or demoted.
+- [x] Participant manual corrections record `before` and `after` values in `audit_logs`.
 
 ### Verification Gate
 - `npx tsc --noEmit`

@@ -81,6 +81,7 @@ src/
 │   ├── utils/
 │   │   └── csv.ts                               # Safe UTF-8 BOM CSV generator with formula injection escaping
 │   ├── validators/
+│   │   ├── admin.ts                             # Zod schemas for Super Admin users, audit log filters, and participant correction
 │   │   ├── event.ts                             # Zod schemas for events & custom_fields
 │   │   ├── registration.ts                      # Zod schemas + normalizeParticipantInput()
 │   │   └── media.ts                             # Zod schemas + strict validateCloudinaryAsset()
@@ -92,11 +93,13 @@ src/
 │       ├── export.ts                            # Event registrants & CRM participants CSV builders
 │       ├── retention.ts                         # Master DB & 4 independent retention segment queries
 │       ├── documentation.ts                     # Documentation save/reorder/delete + Cloudinary cleanup
-│       └── audit.ts                             # Centralized writeAuditLog() helper
+│       ├── users.ts                             # Super Admin COMMITTEE CRUD, Last Super Admin guard & instant session revocation
+│       ├── participants.ts                      # Transactional Super Admin master participant identity correction + audit diff
+│       └── audit.ts                             # Centralized writeAuditLog(), sanitizeAuditMetadata(), and paginated listAuditLogs()
 └── components/
     ├── ui/                                      # shadcn/ui primitives
     ├── public/                                  # public-navbar, public-footer, status-badges, event-poster-fallback, quota-progress, agenda-timeline, archive-photo-card, registration-form, doc-gallery, markdown-recap
-    └── admin/                                   # admin-shell, prodi-charts, custom-field-builder, event-form, event-detail-tabs, event-registrants-table, retention-table, copy-wa-button, copy-event-link-button, poster-uploader, documentation-manager
+    └── admin/                                   # admin-shell, prodi-charts, custom-field-builder, event-form, event-detail-tabs, event-registrants-table, retention-table, copy-wa-button, copy-event-link-button, poster-uploader, documentation-manager, users-manager, audit-logs-viewer, participant-correction-modal
 ```
 
 ## 3. Next.js 16 Conventions
