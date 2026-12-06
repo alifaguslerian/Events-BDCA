@@ -3,10 +3,11 @@
 This file defines the non-negotiable engineering rules, guardrails, and review workflows for any AI coding agent working on the **BDCA Event Management & Participant Hub**.
 
 ## 1. Docs-First Rule (MANDATORY)
-Before planning, writing, or modifying any code—especially at the start of a new session or prompt—you MUST re-read the project documentation in `docs/` so you never drift from the agreed architecture or business rules:
-1. `docs/PRD.md` — Product specifications, retention filters, and anti-duplicate rules.
-2. `docs/ARCHITECTURE.md` — Folder structure, Next.js 16 conventions, database index patterns, and route contracts.
-3. `docs/IMPLEMENTATION_PLAN.md` — Current execution phase, gates, and active checklist.
+Before writing or modifying any code—especially at the start of a new session or prompt—always read:
+1. `docs/PRD.md` — Functional specs & anti-duplicate rules.
+2. `docs/ARCHITECTURE.md` — Folder structure, DB index patterns, and route contracts.
+3. `docs/IMPLEMENTATION_PLAN.md` — Current execution phase and task checklist.
+4. `docs/DESIGN_SYSTEM.md` — Visual tokens, typography (Plus Jakarta Sans + Inter), UI patterns, and BDCA `.webp` logo assets in `public/assets/` (MANDATORY for all UI work and `ui-ux-reviewer` audits starting Phase 3).
 
 ## 2. Locked Tech Stack
 Do not substitute these core technologies without explicit user approval:
@@ -70,7 +71,7 @@ NEVER invoke subagents mid-implementation. Follow this strict 5-step phase workf
 | --- | --- |
 | **`db-logic-reviewer`** | Drizzle schema, `WHERE nim IS NOT NULL` partial unique index, `SELECT ... FOR UPDATE`, WA/NIM anti-double logic, `23505` constraint mapping, and retention SQL queries. |
 | **`security-reviewer`** | `requireStaff()`/`requireSuperAdmin()` coverage, privilege escalation guards, Better-Auth `disableSignUp`, Zod validation, rate limiter atomicity, CSV escaping, Cloudinary `public_id` validation, and zero secret/error leakage. |
-| **`ui-ux-reviewer`** | Mobile-first usability (360px–430px), design blacklist compliance, natural Indonesian copy, form input preservation on 409/network errors, and Open Graph metadata. |
+| **`ui-ux-reviewer`** | `docs/DESIGN_SYSTEM.md` compliance (tokens, typography, `.webp` logo assets), mobile-first usability (360px–430px), design blacklist compliance, natural Indonesian copy, form input preservation on 409/network errors, and Open Graph metadata. |
 
 **When to SKIP Subagents:** Minor copy/text edits, typo fixes, small CSS spacing adjustments, or documentation-only (`.md`) updates.
 
