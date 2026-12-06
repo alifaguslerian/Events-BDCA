@@ -162,6 +162,7 @@ export async function registerParticipantToEvent(
           id: participants.id,
           nim: participants.nim,
           whatsapp: participants.whatsapp,
+          email: participants.email,
           institution: participants.institution,
           prodi: participants.prodi,
         })
@@ -229,7 +230,7 @@ export async function registerParticipantToEvent(
           .update(participants)
           .set({
             fullName: validatedParticipant.fullName,
-            email: validatedParticipant.email,
+            email: validatedParticipant.email || existing.email,
             nim: existing.nim ?? validatedParticipant.nim,
             prodi: validatedParticipant.prodi ?? existing.prodi,
             institution: validatedParticipant.institution ?? existing.institution,

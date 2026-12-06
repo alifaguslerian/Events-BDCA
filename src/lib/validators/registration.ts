@@ -13,7 +13,7 @@ const CANONICAL_WA_REGEX = /^628\d{7,12}$/;
 export interface RawParticipantInput {
   fullName: string;
   whatsapp: string;
-  email: string;
+  email?: string | null;
   nim?: string | null;
   institution?: string | null;
   prodi?: string | null;
@@ -51,8 +51,13 @@ export const registrationPayloadSchema = z.object({
   email: z
     .string()
     .trim()
-    .email("Format alamat email tidak valid.")
-    .max(255, "Alamat email maksimal 255 karakter."),
+    .max(255, "Alamat email maksimal 255 karakter.")
+    .refine(
+      (value) => value === "" || z.string().email().safeParse(value).success,
+      "Format alamat email tidak valid.",
+    )
+    .optional()
+    .default(""),
   nim: z.string().max(30, "NIM maksimal 30 karakter.").nullable().optional(),
   institution: z
     .string()
@@ -124,10 +129,12 @@ export function normalizeParticipantInput(
     throw new ValidationError("Nama lengkap minimal 2 karakter.");
   }
 
-  const email = input.email.trim().toLowerCase();
-  const emailCheck = z.string().email().safeParse(email);
-  if (!emailCheck.success) {
-    throw new ValidationError("Format alamat email tidak valid.");
+  const email = (input.email ?? "").trim().toLowerCase();
+  if (email.length > 0) {
+    const emailCheck = z.string().email().safeParse(email);
+    if (!emailCheck.success) {
+      throw new ValidationError("Format alamat email tidak valid.");
+    }
   }
 
   const whatsapp = normalizeWhatsapp(input.whatsapp);

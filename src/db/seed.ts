@@ -120,11 +120,11 @@ async function runSeed(): Promise<void> {
             maxQuota: 60,
             customFields: [
               {
-                id: "laptop_ready",
-                label: "Apakah Anda membawa laptop sendiri?",
+                id: "attendance_commitment",
+                label: "Siap hadir pada tanggal event?",
                 type: "select",
                 required: true,
-                options: ["Ya, membawa laptop", "Belum memiliki laptop"],
+                options: ["Siap"],
               },
             ],
           },
