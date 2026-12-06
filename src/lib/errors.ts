@@ -45,9 +45,13 @@ export class ConflictError extends AppError {
 }
 
 export class RateLimitError extends AppError {
+  public readonly retryAfterSeconds?: number;
+
   constructor(
     message = "Terlalu banyak permintaan. Silakan coba beberapa saat lagi.",
+    retryAfterSeconds?: number,
   ) {
     super(message, 429, "RATE_LIMITED");
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
