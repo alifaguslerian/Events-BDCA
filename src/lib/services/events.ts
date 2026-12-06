@@ -4,12 +4,17 @@ import {
   type AudienceType,
   type CustomAnswerSnapshot,
   type CustomFieldDefinition,
+  eventDocumentations,
   eventRegistrations,
   events,
   type EventStatus,
   participants,
 } from "@/db/schema";
-import { ConflictError, NotFoundError } from "@/lib/errors";
+import {
+  destroyCloudinaryAsset,
+  getCloudinaryConfig,
+} from "@/lib/cloudinary";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { writeAuditLog } from "@/lib/services/audit";
 import type { AppDatabase } from "@/lib/services/rate-limit";
 import {
@@ -18,6 +23,7 @@ import {
   slugifyEventTitle,
   type UpdateEventInput,
 } from "@/lib/validators/event";
+import { validateCloudinaryAsset } from "@/lib/validators/media";
 
 export interface AdminEventListItem {
   id: string;
@@ -25,6 +31,7 @@ export interface AdminEventListItem {
   title: string;
   description: string;
   posterUrl: string | null;
+  posterPublicId: string | null;
   eventDate: Date;
   location: string;
   audienceType: AudienceType;
@@ -81,6 +88,7 @@ export async function listAdminEvents(
       title: events.title,
       description: events.description,
       posterUrl: events.posterUrl,
+      posterPublicId: events.posterPublicId,
       eventDate: events.eventDate,
       location: events.location,
       audienceType: events.audienceType,
@@ -110,6 +118,7 @@ export async function getAdminEventById(
       title: events.title,
       description: events.description,
       posterUrl: events.posterUrl,
+      posterPublicId: events.posterPublicId,
       eventDate: events.eventDate,
       location: events.location,
       audienceType: events.audienceType,
@@ -186,6 +195,28 @@ export async function createAdminEvent(params: {
       : slugifyEventTitle(params.input.title);
   const customFields = normalizeCustomFields(params.input.customFields ?? []);
 
+  let validatedPosterUrl: string | null = null;
+  let validatedPosterPublicId: string | null = null;
+
+  if (params.input.posterUrl || params.input.posterPublicId) {
+    if (!params.input.posterUrl || !params.input.posterPublicId) {
+      throw new ValidationError(
+        "Poster URL dan public_id harus dikirim bersamaan.",
+      );
+    }
+    const cfg = getCloudinaryConfig();
+    const validated = validateCloudinaryAsset({
+      secureUrl: params.input.posterUrl,
+      publicId: params.input.posterPublicId,
+      kind: "poster",
+      cloudName: cfg.cloudName,
+      format: params.input.posterFormat,
+      bytes: params.input.posterBytes,
+    });
+    validatedPosterUrl = validated.secureUrl;
+    validatedPosterPublicId = validated.publicId;
+  }
+
   try {
     return await database.transaction(async (tx) => {
       const [created] = await tx
@@ -194,6 +225,8 @@ export async function createAdminEvent(params: {
           slug,
           title: params.input.title,
           description: params.input.description,
+          posterUrl: validatedPosterUrl,
+          posterPublicId: validatedPosterPublicId,
           eventDate: params.input.eventDate,
           location: params.input.location,
           audienceType: params.input.audienceType,
@@ -246,8 +279,38 @@ export async function updateAdminEvent(params: {
 }) {
   const database = params.db ?? defaultDb;
 
+  const hasPosterUpdate =
+    params.input.posterUrl !== undefined ||
+    params.input.posterPublicId !== undefined;
+
+  let nextPosterUrl: string | null | undefined = undefined;
+  let nextPosterPublicId: string | null | undefined = undefined;
+
+  if (hasPosterUpdate) {
+    if (!params.input.posterUrl && !params.input.posterPublicId) {
+      nextPosterUrl = null;
+      nextPosterPublicId = null;
+    } else if (params.input.posterUrl && params.input.posterPublicId) {
+      const cfg = getCloudinaryConfig();
+      const validated = validateCloudinaryAsset({
+        secureUrl: params.input.posterUrl,
+        publicId: params.input.posterPublicId,
+        kind: "poster",
+        cloudName: cfg.cloudName,
+        format: params.input.posterFormat,
+        bytes: params.input.posterBytes,
+      });
+      nextPosterUrl = validated.secureUrl;
+      nextPosterPublicId = validated.publicId;
+    } else {
+      throw new ValidationError(
+        "Poster URL dan public_id harus dikirim bersamaan.",
+      );
+    }
+  }
+
   try {
-    return await database.transaction(async (tx) => {
+    const result = await database.transaction(async (tx) => {
       // Lock the target event row before validating quota or mutating state.
       const [existing] = await tx
         .select()
@@ -294,6 +357,12 @@ export async function updateAdminEvent(params: {
           slug: nextSlug,
           title: params.input.title ?? existing.title,
           description: params.input.description ?? existing.description,
+          posterUrl:
+            nextPosterUrl !== undefined ? nextPosterUrl : existing.posterUrl,
+          posterPublicId:
+            nextPosterPublicId !== undefined
+              ? nextPosterPublicId
+              : existing.posterPublicId,
           eventDate: params.input.eventDate ?? existing.eventDate,
           location: params.input.location ?? existing.location,
           audienceType: params.input.audienceType ?? existing.audienceType,
@@ -342,6 +411,7 @@ export async function updateAdminEvent(params: {
               status: existing.status,
               maxQuota: existing.maxQuota,
               audienceType: existing.audienceType,
+              posterPublicId: existing.posterPublicId,
             },
             after: {
               slug: updated.slug,
@@ -349,14 +419,39 @@ export async function updateAdminEvent(params: {
               status: updated.status,
               maxQuota: updated.maxQuota,
               audienceType: updated.audienceType,
+              posterPublicId: updated.posterPublicId,
             },
           },
         },
         tx,
       );
 
-      return { updated, previousSlug: existing.slug };
+      return {
+        updated,
+        previousSlug: existing.slug,
+        oldPosterPublicId:
+          existing.posterPublicId &&
+          existing.posterPublicId !== updated.posterPublicId
+            ? existing.posterPublicId
+            : null,
+      };
     });
+
+    // Best-effort Cloudinary cleanup after DB transaction succeeds.
+    if (result.oldPosterPublicId) {
+      await destroyCloudinaryAsset({
+        publicId: result.oldPosterPublicId,
+        actorId: params.actorId,
+        entityType: "event",
+        entityId: result.updated.id,
+        db: database,
+      });
+    }
+
+    return {
+      updated: result.updated,
+      previousSlug: result.previousSlug,
+    };
   } catch (error) {
     if (isSlugUniqueViolation(error)) {
       throw new ConflictError(
@@ -374,13 +469,14 @@ export async function deleteAdminEvent(params: {
 }) {
   const database = params.db ?? defaultDb;
 
-  return database.transaction(async (tx) => {
+  const { deleted, mediaPublicIds } = await database.transaction(async (tx) => {
     const [existing] = await tx
       .select({
         id: events.id,
         slug: events.slug,
         title: events.title,
         status: events.status,
+        posterPublicId: events.posterPublicId,
       })
       .from(events)
       .where(eq(events.id, params.eventId))
@@ -390,6 +486,11 @@ export async function deleteAdminEvent(params: {
     if (!existing) {
       throw new NotFoundError("Event tidak ditemukan.");
     }
+
+    const docs = await tx
+      .select({ imagePublicId: eventDocumentations.imagePublicId })
+      .from(eventDocumentations)
+      .where(eq(eventDocumentations.eventId, existing.id));
 
     await tx.delete(events).where(eq(events.id, existing.id));
 
@@ -408,8 +509,31 @@ export async function deleteAdminEvent(params: {
       tx,
     );
 
-    return existing;
+    const publicIds: string[] = [];
+    if (existing.posterPublicId) {
+      publicIds.push(existing.posterPublicId);
+    }
+    for (const doc of docs) {
+      if (doc.imagePublicId) {
+        publicIds.push(doc.imagePublicId);
+      }
+    }
+
+    return { deleted: existing, mediaPublicIds: publicIds };
   });
+
+  // Best-effort cleanup of poster and documentation photos after DB commit.
+  for (const publicId of mediaPublicIds) {
+    await destroyCloudinaryAsset({
+      publicId,
+      actorId: params.actorId,
+      entityType: "event",
+      entityId: deleted.id,
+      db: database,
+    });
+  }
+
+  return deleted;
 }
 
 export async function cancelEventRegistration(params: {

@@ -109,6 +109,10 @@ export const createEventSchema = z.object({
       isValidOptionalHttpUrl,
       "Link materi harus berupa URL http:// atau https:// yang valid.",
     ),
+  posterUrl: z.string().trim().nullable().optional(),
+  posterPublicId: z.string().trim().max(255).nullable().optional(),
+  posterFormat: z.string().trim().toLowerCase().optional(),
+  posterBytes: z.number().int().positive().optional(),
 });
 
 export const updateEventSchema = createEventSchema.partial().refine(

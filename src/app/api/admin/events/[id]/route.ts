@@ -85,6 +85,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     revalidateEventPaths([previousSlug, updated.slug]);
     revalidatePath(`/admin/events/${updated.id}`);
+    revalidatePath(`/admin/events/${updated.id}/documentation`);
 
     return NextResponse.json({
       message: "Event berhasil diperbarui.",
