@@ -104,14 +104,14 @@ export function DocGallery({ eventTitle, items }: DocGalleryProps) {
                 setActiveIndex(index);
               }}
               aria-label={`Perbesar foto ${index + 1}: ${doc.caption ?? eventTitle}`}
-              className="relative block aspect-video w-full cursor-pointer overflow-hidden bg-[#101c33] text-left"
+              className="relative block aspect-[4/5] w-full cursor-pointer overflow-hidden bg-[#101c33] text-left"
             >
               <Image
                 src={resolveResponsiveImageUrl(doc.imageUrl, 600)}
                 alt={doc.caption ?? `Dokumentasi ${eventTitle} #${index + 1}`}
                 fill
                 sizes="(max-width: 640px) 100vw, 50vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.02]"
               />
             </button>
             {doc.caption ? (

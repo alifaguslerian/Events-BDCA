@@ -559,13 +559,13 @@ export function DocumentationManager({
                 key={doc.id}
                 className="flex flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-[#f7faff]"
               >
-                <div className="relative aspect-video w-full bg-[#101c33]">
+                <div className="relative aspect-[4/3] w-full bg-[#101c33]">
                   <Image
                     src={resolveResponsiveImageUrl(doc.imageUrl, 600)}
                     alt={doc.caption || `Foto dokumentasi ${index + 1}`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover"
+                    className="object-contain p-1.5"
                   />
                   <span className="absolute top-2.5 left-2.5 rounded-full bg-[#101c33]/80 px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
                     {index === 0 ? "#1 Cover" : `#${index + 1}`}

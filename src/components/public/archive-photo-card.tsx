@@ -19,7 +19,9 @@ export interface ArchivePhotoCardItem {
 }
 
 export function ArchivePhotoCard({ event }: { event: ArchivePhotoCardItem }) {
-  const visualUrl = event.coverPhotoUrl ?? event.posterUrl;
+  // Prefer official event poster so archive cards stay crisp and recognizable;
+  // fall back to the first documentation photo if no poster is set.
+  const visualUrl = event.posterUrl ?? event.coverPhotoUrl;
   const pillLabel =
     event.status === "CANCELLED"
       ? "Dibatalkan"
@@ -28,20 +30,21 @@ export function ArchivePhotoCard({ event }: { event: ArchivePhotoCardItem }) {
         : "Arsip";
 
   return (
-    <article className="group relative overflow-hidden rounded-xl border border-[var(--line)] bg-[#101c33]">
+    <article className="group overflow-hidden rounded-xl border border-[var(--line)] bg-white transition-colors hover:border-[var(--accent-brand)]/50">
       <Link
         href={`/events/${event.slug}`}
         prefetch={true}
-        className="block aspect-[16/10] w-full overflow-hidden"
+        className="flex h-full flex-col"
       >
-        <div className="relative h-full w-full">
+        {/* Full-bleed Navy Frame with object-contain so 4:5 posters & landscape photos never crop */}
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#101c33]">
           {visualUrl ? (
             <Image
               src={resolveResponsiveImageUrl(visualUrl, 1200)}
               alt={`Dokumentasi ${event.title}`}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.02]"
             />
           ) : (
             <EventPosterFallback
@@ -53,29 +56,29 @@ export function ArchivePhotoCard({ event }: { event: ArchivePhotoCardItem }) {
           )}
 
           {/* Top-right Photo Count / Archive Pill */}
-          <div className="absolute top-3.5 right-3.5 z-10">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#101c33]/80 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs tabular-nums">
+          <div className="absolute top-3 right-3 z-10">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#101c33]/85 px-3 py-1 text-xs font-semibold text-white tabular-nums">
               {event.photoCount > 0 ? (
                 <Camera className="h-3.5 w-3.5 text-[#9ad9f0]" aria-hidden="true" />
               ) : null}
               <span>{pillLabel}</span>
             </span>
           </div>
+        </div>
 
-          {/* Bottom High-Contrast Scrim & Archive Info */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091224]/95 via-[#091224]/70 to-transparent px-5 pt-14 pb-5 text-white">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#cfe3fb] tabular-nums">
-              <span>{formatMonthYear(event.eventDate)}</span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
-                <Users className="h-3.5 w-3.5 text-[#9ad9f0]" aria-hidden="true" />
-                {event.registeredCount} Peserta
-              </span>
-            </div>
-            <h3 className="mt-1.5 line-clamp-2 font-display text-lg font-bold leading-snug tracking-[-0.02em] text-white sm:text-xl">
-              {event.title}
-            </h3>
+        {/* Clean High-Contrast Info Block Below Image (Zero Text Overlap) */}
+        <div className="flex flex-1 flex-col justify-between gap-2 p-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--muted-ink)] tabular-nums">
+            <span>{formatMonthYear(event.eventDate)}</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <Users className="h-3.5 w-3.5 text-[var(--accent-brand)]" aria-hidden="true" />
+              {event.registeredCount} Peserta
+            </span>
           </div>
+          <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug tracking-[-0.02em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent-brand)] sm:text-xl">
+            {event.title}
+          </h3>
         </div>
       </Link>
     </article>
