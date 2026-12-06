@@ -1,5 +1,6 @@
 import { after, type NextRequest, NextResponse } from "next/server";
 import { AppError, RateLimitError } from "@/lib/errors";
+import { revalidateEventPaths } from "@/lib/http";
 import {
   cleanupExpiredRateLimits,
   enforceRegistrationRateLimit,
@@ -79,6 +80,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
       eventSlug: trimmedSlug,
       input: parsed.data,
     });
+
+    revalidateEventPaths([result.eventSlug]);
 
     return NextResponse.json(
       {
