@@ -6,6 +6,7 @@ import * as React from "react";
 import { CustomFieldBuilder } from "@/components/admin/custom-field-builder";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import type {
   AudienceType,
   CustomFieldDefinition,
@@ -249,33 +250,31 @@ export function EventForm({ mode, initialEvent }: EventFormProps) {
 
         <div className="space-y-1.5">
           <Label htmlFor="ev-status">Status Lifecycle</Label>
-          <select
+          <Select
             id="ev-status"
             value={status}
             onChange={(e) => setStatus(e.target.value as EventStatus)}
             disabled={isSaving || isDeleting}
-            className="flex min-h-[44px] w-full rounded-md border border-[var(--line)] bg-white px-3 text-sm font-medium text-[var(--ink)]"
           >
             <option value="DRAFT">DRAFT (Belum dipublikasi)</option>
             <option value="OPEN">OPEN (Pendaftaran Dibuka)</option>
             <option value="CLOSED">CLOSED (Pendaftaran Ditutup)</option>
             <option value="COMPLETED">COMPLETED (Selesai / Arsip)</option>
             <option value="CANCELLED">CANCELLED (Dibatalkan)</option>
-          </select>
+          </Select>
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="ev-audience">Mode Audiens</Label>
-          <select
+          <Select
             id="ev-audience"
             value={audienceType}
             onChange={(e) => setAudienceType(e.target.value as AudienceType)}
             disabled={isSaving || isDeleting}
-            className="flex min-h-[44px] w-full rounded-md border border-[var(--line)] bg-white px-3 text-sm font-medium text-[var(--ink)]"
           >
             <option value="CAMPUS_ONLY">Khusus Mahasiswa UBD (Wajib NIM)</option>
             <option value="PUBLIC">Terbuka untuk Umum</option>
-          </select>
+          </Select>
         </div>
 
         <div className="space-y-1.5">
@@ -347,34 +346,6 @@ export function EventForm({ mode, initialEvent }: EventFormProps) {
             className="flex w-full rounded-md border border-[var(--line)] bg-white px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brand)]"
           />
         </div>
-
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="ev-recap">Ringkasan Rekap (Opsional)</Label>
-          <textarea
-            id="ev-recap"
-            rows={3}
-            value={recapSummary}
-            onChange={(e) => setRecapSummary(e.target.value)}
-            placeholder="Diisi setelah kegiatan selesai untuk halaman arsip..."
-            disabled={isSaving || isDeleting}
-            className="flex w-full rounded-md border border-[var(--line)] bg-white px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brand)]"
-          />
-        </div>
-
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="ev-material">
-            Tautan Materi / Rekaman (Opsional)
-          </Label>
-          <Input
-            id="ev-material"
-            type="url"
-            value={materialUrl}
-            onChange={(e) => setMaterialUrl(e.target.value)}
-            placeholder="https://..."
-            disabled={isSaving || isDeleting}
-            className="min-h-[44px]"
-          />
-        </div>
       </div>
 
       <CustomFieldBuilder
@@ -382,6 +353,50 @@ export function EventForm({ mode, initialEvent }: EventFormProps) {
         onChange={setCustomFields}
         disabled={isSaving || isDeleting}
       />
+
+      {mode === "edit" ? (
+        <div className="space-y-4 rounded-xl border border-[var(--line)] bg-[#f7faff] p-4 sm:p-5">
+          <div>
+            <h3 className="font-display text-sm font-bold text-[var(--ink)]">
+              Pasca-Event &amp; Arsip
+            </h3>
+            <p className="text-xs text-[var(--muted-ink)]">
+              Diisi setelah kegiatan selesai untuk tampil di halaman arsip
+              publik (status COMPLETED).
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="ev-recap">Ringkasan Rekap (Opsional)</Label>
+              <textarea
+                id="ev-recap"
+                rows={3}
+                value={recapSummary}
+                onChange={(e) => setRecapSummary(e.target.value)}
+                placeholder="Ringkasan jalannya acara, jumlah peserta, atau poin penting..."
+                disabled={isSaving || isDeleting}
+                className="flex w-full rounded-md border border-[var(--line)] bg-white px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brand)]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="ev-material">
+                Tautan Materi / Rekaman (Opsional)
+              </Label>
+              <Input
+                id="ev-material"
+                type="url"
+                value={materialUrl}
+                onChange={(e) => setMaterialUrl(e.target.value)}
+                placeholder="https://..."
+                disabled={isSaving || isDeleting}
+                className="min-h-[44px]"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div className="flex flex-col-reverse gap-3 border-t border-[var(--line)] pt-5 sm:flex-row sm:items-center sm:justify-between">
         {mode === "edit" && initialEvent ? (

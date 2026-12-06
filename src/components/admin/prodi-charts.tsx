@@ -14,6 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Select } from "@/components/ui/select";
 import type { ProdiAnalyticsResult } from "@/lib/services/analytics";
 
 const BDCA_CHART_COLORS = [
@@ -104,12 +105,12 @@ export function ProdiCharts({ initialData, events }: ProdiChartsProps) {
           >
             Filter Event:
           </label>
-          <select
+          <Select
             id="analytics-event-filter"
             value={selectedEventId}
             onChange={(e) => handleEventChange(e.target.value)}
             disabled={isLoading}
-            className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-white px-3 text-sm font-medium text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brand)] disabled:opacity-60 sm:w-auto sm:min-w-[200px] sm:max-w-xs"
+            wrapperClassName="flex-1 sm:w-auto sm:min-w-[220px] sm:max-w-xs"
           >
             <option value="all">Semua Event</option>
             {events.map((evt) => (
@@ -117,7 +118,7 @@ export function ProdiCharts({ initialData, events }: ProdiChartsProps) {
                 {evt.title}
               </option>
             ))}
-          </select>
+          </Select>
           {isLoading ? (
             <Loader2
               className="h-4 w-4 animate-spin text-[var(--accent-brand)]"

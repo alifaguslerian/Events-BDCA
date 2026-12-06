@@ -4,6 +4,7 @@ import { Download, Loader2, RotateCcw, Search } from "lucide-react";
 import * as React from "react";
 import { CopyWaButton } from "@/components/admin/copy-wa-button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import type { EventStatus } from "@/db/schema";
 import type { RetentionSegment } from "@/lib/services/retention";
 import { cn } from "@/lib/utils";
@@ -298,11 +299,10 @@ export function RetentionTable({
             <label htmlFor="crm-ref-event" className="sr-only">
               Event Acuan
             </label>
-            <select
+            <Select
               id="crm-ref-event"
               value={referenceEventId}
               onChange={(e) => setReferenceEventId(e.target.value)}
-              className="flex min-h-[42px] w-full rounded-md border border-[var(--line)] bg-white px-3 text-sm text-[var(--ink)]"
             >
               <option value="">Event Acuan: Event OPEN Terbaru</option>
               {availableEvents.map((evt) => (
@@ -310,18 +310,17 @@ export function RetentionTable({
                   Acuan: {evt.title}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className="md:col-span-3">
             <label htmlFor="crm-prodi-filter" className="sr-only">
               Filter Program Studi
             </label>
-            <select
+            <Select
               id="crm-prodi-filter"
               value={selectedProdi}
               onChange={(e) => setSelectedProdi(e.target.value)}
-              className="flex min-h-[42px] w-full rounded-md border border-[var(--line)] bg-white px-3 text-sm text-[var(--ink)]"
             >
               <option value="">Semua Program Studi</option>
               {availableProdis.map((prodi) => (
@@ -329,7 +328,7 @@ export function RetentionTable({
                   {prodi}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       </div>

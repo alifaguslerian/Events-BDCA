@@ -1,9 +1,14 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EventForm } from "@/components/admin/event-form";
-import { EventRegistrantsTable } from "@/components/admin/event-registrants-table";
+import { CopyEventLinkButton } from "@/components/admin/copy-event-link-button";
+import { EventDetailTabs } from "@/components/admin/event-detail-tabs";
+import {
+  AudienceBadge,
+  EventStatusBadge,
+} from "@/components/public/status-badges";
 import { requireStaffOrRedirect } from "@/lib/auth";
+import { getDisplayEventStatus } from "@/lib/format";
 import { isValidUuid } from "@/lib/http";
 import {
   getAdminEventById,
@@ -49,9 +54,10 @@ export default async function AdminEventDetailPage({
   }));
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+    <div className="space-y-6">
+      {/* Persistent Event Header with Status Badge & Quick Actions */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
           <Link
             href="/admin/events"
             className="inline-flex min-h-[40px] items-center gap-2 text-xs font-semibold text-[var(--muted-ink)] hover:text-[var(--ink)]"
@@ -59,61 +65,52 @@ export default async function AdminEventDetailPage({
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Kembali ke Daftar Event</span>
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-extrabold tracking-[-0.03em] text-[var(--ink)]">
+
+          <div className="flex flex-wrap items-center gap-2">
+            <EventStatusBadge status={getDisplayEventStatus(event.status)} />
+            <AudienceBadge audienceType={event.audienceType} />
+          </div>
+
+          <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[var(--ink)]">
             {event.title}
           </h1>
         </div>
 
-        {event.status !== "DRAFT" ? (
-          <Link
-            href={`/events/${event.slug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)]"
-          >
-            <span>Lihat Halaman Publik</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2 sm:pt-8">
+          <CopyEventLinkButton slug={event.slug} size="md" />
+          {event.status !== "DRAFT" ? (
+            <Link
+              href={`/events/${event.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)]"
+            >
+              <span>Lihat Halaman Publik</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          ) : null}
+        </div>
       </div>
 
-      {/* Registrants Table + Export CSV */}
-      <EventRegistrantsTable
-        eventId={event.id}
-        initialRegistrants={serializedRegistrants}
+      {/* 2-Tab Detail Workspace */}
+      <EventDetailTabs
+        event={{
+          id: event.id,
+          slug: event.slug,
+          title: event.title,
+          description: event.description,
+          eventDateIso: event.eventDate.toISOString(),
+          location: event.location,
+          audienceType: event.audienceType,
+          status: event.status,
+          maxQuota: event.maxQuota,
+          customFields: event.customFields ?? [],
+          recapSummary: event.recapSummary,
+          materialUrl: event.materialUrl,
+          registeredCount: event.registeredCount,
+        }}
+        registrants={serializedRegistrants}
       />
-
-      {/* Event Edit Settings + Custom Field Builder */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
-            Pengaturan &amp; Form Event
-          </h2>
-          <p className="text-xs text-[var(--muted-ink)]">
-            Ubah status lifecycle, kuota maksimal, detail acara, atau
-            pertanyaan kustom.
-          </p>
-        </div>
-
-        <EventForm
-          mode="edit"
-          initialEvent={{
-            id: event.id,
-            slug: event.slug,
-            title: event.title,
-            description: event.description,
-            eventDateIso: event.eventDate.toISOString(),
-            location: event.location,
-            audienceType: event.audienceType,
-            status: event.status,
-            maxQuota: event.maxQuota,
-            customFields: event.customFields ?? [],
-            recapSummary: event.recapSummary,
-            materialUrl: event.materialUrl,
-            registeredCount: event.registeredCount,
-          }}
-        />
-      </section>
     </div>
   );
 }

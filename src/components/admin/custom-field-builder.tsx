@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import type { CustomFieldDefinition } from "@/db/schema";
 
 interface CustomFieldBuilderProps {
@@ -263,7 +264,7 @@ export function CustomFieldBuilder({
 
                   <div className="space-y-1 sm:col-span-3">
                     <Label htmlFor={`cf-type-${row.rowKey}`}>Tipe Input</Label>
-                    <select
+                    <Select
                       id={`cf-type-${row.rowKey}`}
                       value={field.type}
                       onChange={(e) =>
@@ -273,13 +274,12 @@ export function CustomFieldBuilder({
                         )
                       }
                       disabled={disabled}
-                      className="flex min-h-[44px] w-full rounded-md border border-[var(--line)] bg-white px-2.5 text-sm text-[var(--ink)]"
                     >
                       <option value="text">Teks Singkat</option>
                       <option value="textarea">Teks Panjang</option>
                       <option value="select">Pilihan (Select)</option>
                       <option value="url">Tautan (URL)</option>
-                    </select>
+                    </Select>
                   </div>
 
                   <div className="flex items-end sm:col-span-3">
@@ -299,7 +299,7 @@ export function CustomFieldBuilder({
                 </div>
 
                 {field.type === "select" ? (
-                  <div className="space-y-1">
+                  <div className="space-y-2">
                     <Label htmlFor={`cf-options-${row.rowKey}`}>
                       Daftar Opsi (pisahkan dengan koma)
                     </Label>
@@ -309,10 +309,29 @@ export function CustomFieldBuilder({
                       onChange={(e) =>
                         handleOptionsTextChange(row.rowKey, e.target.value)
                       }
-                      placeholder="Contoh: Siap  atau  Siap Hadir, Menyusul"
+                      placeholder="Contoh: Siap Hadir, Masih Ragu"
                       disabled={disabled}
                       className="min-h-[44px]"
                     />
+                    {(field.options?.length ?? 0) > 0 ? (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        <span className="text-[11px] font-medium text-[var(--muted-ink)]">
+                          Preview opsi:
+                        </span>
+                        {field.options!.map((opt, optIdx) => (
+                          <span
+                            key={`${opt}-${optIdx}`}
+                            className="inline-flex rounded-full border border-[#bfd7fa] bg-[#edf5fd] px-2.5 py-0.5 text-[11px] font-semibold text-[#0c3687]"
+                          >
+                            {opt}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-[#b91c1c]">
+                        Masukkan minimal 1 opsi pilihan.
+                      </p>
+                    )}
                   </div>
                 ) : null}
               </div>

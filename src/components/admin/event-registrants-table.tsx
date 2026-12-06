@@ -3,6 +3,8 @@
 import { Download, Search, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
+import { CopyWaButton } from "@/components/admin/copy-wa-button";
+import { QuotaProgress } from "@/components/public/quota-progress";
 import { Input } from "@/components/ui/input";
 import type { CustomAnswerSnapshot } from "@/db/schema";
 
@@ -21,6 +23,7 @@ export interface SerializedRegistrantRow {
 
 interface EventRegistrantsTableProps {
   eventId: string;
+  maxQuota: number | null;
   initialRegistrants: SerializedRegistrantRow[];
 }
 
@@ -36,6 +39,7 @@ const REG_DATE_FORMATTER = new Intl.DateTimeFormat("id-ID", {
 
 export function EventRegistrantsTable({
   eventId,
+  maxQuota,
   initialRegistrants,
 }: EventRegistrantsTableProps) {
   const router = useRouter();
@@ -112,35 +116,36 @@ export function EventRegistrantsTable({
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
-            Daftar Pendaftar ({filtered.length})
-          </h2>
-          <p className="text-xs text-[var(--muted-ink)]">
-            Menampilkan seluruh pendaftar valid beserta jawaban pertanyaan
-            kustom (snapshot).
-          </p>
+      {/* Compact Quota Summary Bar */}
+      <div className="rounded-xl border border-[var(--line)] bg-white p-4">
+        <QuotaProgress
+          registeredCount={registrants.length}
+          maxQuota={maxQuota}
+          compact
+        />
+      </div>
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:max-w-xs">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted-ink)]"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama, NIM, WA, prodi..."
+            className="min-h-[44px] pl-9"
+          />
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted-ink)]"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama, NIM, WA, prodi..."
-              className="min-h-[40px] pl-9 sm:w-64"
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <CopyWaButton whatsappNumbers={filtered.map((r) => r.whatsapp)} />
 
           <a
             href={exportUrl}
-            className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white px-4 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white px-4 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Export CSV</span>
