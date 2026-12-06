@@ -66,7 +66,9 @@ src/
 │   └── migrations/                              # Generated Drizzle Kit SQL migrations
 ├── lib/
 │   ├── env.ts                                   # Startup environment variable validation
+│   ├── auth-guards.ts                           # Pure requireStaff/requireSuperAdmin session evaluators
 │   ├── auth.ts                                  # Better-Auth config + requireStaff() / requireSuperAdmin()
+│   ├── auth-client.ts                           # Better-Auth browser client
 │   ├── cloudinary.ts                            # Server-side signing, folder validation, URL helpers & destroy()
 │   ├── csv.ts                                   # Safe CSV generator with formula injection escaping
 │   ├── errors.ts                                # Typed app errors (UnauthorizedError, ForbiddenError, ConflictError, etc.)
@@ -221,4 +223,4 @@ Only registrations linked to non-cancelled events (`events.status !== 'CANCELLED
 ## 8. Security, Rate Limiting & CSV Export
 - **Rate Limiting (`src/lib/rate-limit.ts`):** Atomic PostgreSQL upsert against `rate_limits` with expired-row cleanup (per IP: 10 req/10m; per IP + event: 5 req/10m -> HTTP `429`). No CAPTCHA in v1.
 - **CSV Protection (`src/lib/csv.ts`):** Prefix cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with `'`.
-- **Environment Separation:** Separate Dev, Preview, and Prod `DATABASE_URL` values. `src/db/seed.ts` aborts in `production` unless an explicit override flag is provided.
+- **Environment Separation:** Separate Dev, Preview, and Prod `DATABASE_URL` values. `drizzle.config.ts` prefers optional `DIRECT_URL` (port 5432 Session Pooler/Direct) for DDL migrations and falls back to `DATABASE_URL`. `src/db/seed.ts` aborts in `production` unless an explicit override flag is provided.

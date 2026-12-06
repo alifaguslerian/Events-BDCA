@@ -33,11 +33,11 @@ This document is the step-by-step execution roadmap for coding agents. Work **st
 - `src/proxy.ts`, `src/app/api/auth/[...all]/route.ts`, `src/app/admin/login/page.tsx`
 
 ### Checklist & Acceptance Criteria
-- [ ] `npx drizzle-kit migrate` runs cleanly on a fresh empty test database.
-- [ ] Generated SQL migration explicitly includes `participants_nim_unique ... WHERE nim IS NOT NULL`.
-- [ ] Public sign-up is completely disabled; roles are stored in DB and never accepted from frontend input.
-- [ ] `requireStaff()` allows `COMMITTEE` and `SUPER_ADMIN` (blocks inactive users); `requireSuperAdmin()` allows only `SUPER_ADMIN`.
-- [ ] Seed script creates 1 `SUPER_ADMIN` and sample events in development, and safely aborts in production.
+- [x] `npx drizzle-kit migrate` runs cleanly on a fresh empty test database.
+- [x] Generated SQL migration explicitly includes `participants_nim_unique ... WHERE nim IS NOT NULL`.
+- [x] Public sign-up is completely disabled; roles are stored in DB and never accepted from frontend input.
+- [x] `requireStaff()` allows `COMMITTEE` and `SUPER_ADMIN` (blocks inactive users); `requireSuperAdmin()` allows only `SUPER_ADMIN`.
+- [x] Seed script creates 1 `SUPER_ADMIN` and sample events in development, and safely aborts in production.
 
 ### Verification Gate
 - `npx tsc --noEmit`

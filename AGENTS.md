@@ -4,7 +4,7 @@ This file defines the non-negotiable engineering rules, guardrails, and review w
 
 ## 1. Docs-First Rule (MANDATORY)
 Before planning, writing, or modifying any code—especially at the start of a new session or prompt—you MUST re-read the project documentation in `docs/` so you never drift from the agreed architecture or business rules:
-1. `docs/PRD_BDCA_Events.md` — Product specifications, retention filters, and anti-duplicate rules.
+1. `docs/PRD.md` — Product specifications, retention filters, and anti-duplicate rules.
 2. `docs/ARCHITECTURE.md` — Folder structure, Next.js 16 conventions, database index patterns, and route contracts.
 3. `docs/IMPLEMENTATION_PLAN.md` — Current execution phase, gates, and active checklist.
 
@@ -78,7 +78,7 @@ NEVER invoke subagents mid-implementation. Follow this strict 5-step phase workf
 Whenever your code changes affect the system, you MUST sync the relevant documentation before concluding the task:
 - Update checkboxes in `docs/IMPLEMENTATION_PLAN.md` only after all phase gates and reviews pass.
 - Update `docs/ARCHITECTURE.md` if you add/rename routes, services, tables, or columns.
-- Update `docs/PRD_BDCA_Events.md` if a user-approved functional adjustment occurs.
+- Update `docs/PRD.md` if a user-approved functional adjustment occurs.
 - Update `.env.example` whenever a new environment variable is introduced.
 
 ## 10. Commit Plan & Grouping Rules (Manual Execution by User)
@@ -100,3 +100,21 @@ Never report a task or phase as complete until all required verification command
 3. **Subagent Review:** Which subagent(s) ran and their verdict (or `Skipped — minor change`).
 4. **Verification:** Commands run and pass/fail status.
 5. **Suggested Commit Plan:** Ordered, logically grouped `git add` + `git commit` commands following Section 10.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

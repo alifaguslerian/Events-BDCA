@@ -26,10 +26,10 @@ Previously, Bina Darma Cyber Army (BDCA) managed event registrations using stand
 
 ## 2. Tech Stack & Design Direction
 
-- **Framework:** Next.js (App Router, TypeScript)
-- **Database & ORM:** PostgreSQL + Drizzle ORM
-- **Authentication:** Better-Auth / NextAuth (Admin dashboard access only; public registration requires no login)
-- **File Storage:** S3-compatible object storage / Vercel Blob / Cloudinary (for event posters and post-event photo galleries)
+- **Framework:** Next.js 16 (App Router, TypeScript strict mode)
+- **Database & ORM:** PostgreSQL (Supabase Transaction Pooler) + Drizzle ORM
+- **Authentication:** Better-Auth (`disableSignUp: true`, 2 roles: `COMMITTEE` & `SUPER_ADMIN`; public registration requires no login)
+- **File Storage:** Cloudinary Signed Direct Upload (for event posters and post-event photo galleries, delivered with `f_auto,q_auto`)
 - **Styling & UI Components:** Tailwind CSS + shadcn/ui
 - **Design Aesthetic:**
   - Clean, minimalist, high-contrast editorial & engineering aesthetic.
@@ -98,15 +98,15 @@ When a user submits a registration for `event_id` (executed inside a database tr
    - **Action:** Reject immediately with HTTP 409 and return a clear Indonesian error message: *"Data bentrok: NIM dan No. WhatsApp terhubung dengan data peserta yang berbeda. Gunakan NIM dan No. WhatsApp yang sama dengan pendaftaran sebelumnya, atau hubungi panitia."*
 
 ### 3.4. Admin Dashboard & Participant Retention CRM (`/admin`)
-- **Authentication & Protection:** All `/admin/*` routes and admin server actions/APIs require a valid admin session.
+- **Authentication & Protection:** All `/admin/*` routes and `/api/admin/*` endpoints require a valid active admin session (`COMMITTEE` or `SUPER_ADMIN`). User management (`/admin/users`), audit logs (`/admin/audit-logs`), and manual master participant edits/deletions are restricted exclusively to `SUPER_ADMIN`.
 - **Dashboard Overview (`/admin`):**
   - Summary KPI cards: Total Events Held, Total Unique Participants (Master DB), Total Cumulative Registrations, and Repeat Participant Rate (%).
   - Quick view of the active event's registration progress vs. quota.
 - **Event Management (`/admin/events`):**
   - Create, edit, and delete events.
-  - Lifecycle status switcher: `DRAFT` -> `OPEN` -> `CLOSED` -> `COMPLETED`.
+  - Lifecycle status switcher: `DRAFT` -> `OPEN` -> `CLOSED` -> `COMPLETED` (and `CANCELLED`).
   - Dynamic custom field builder (add/remove/reorder custom questions per event).
-  - **Per-Event Registrant View (`/admin/events/[id]/registrants`):** Searchable table of registrants for that specific event, including their `custom_answers`, with 1-click **Export CSV / Excel**.
+  - **Per-Event Registrant View (`/admin/events/[id]`):** Searchable table of registrants for that specific event alongside event settings, including their `custom_answers`, with 1-click **Export CSV**.
 - **Master Participant Directory & Retention Filters (`/admin/participants`):**
   - Displays every unique participant in the master database with columns: `NIM`, `Full Name`, `WhatsApp`, `Email`, `Institution / Prodi`, `Total Events Joined`, and `Event History Badges`.
   - **1-Click Smart Retention Segment Filters:**
@@ -115,7 +115,7 @@ When a user submits a registration for `event_id` (executed inside a database tr
     3. **Pernah Daftar, Kali Ini Belum (Drop-off / Target Follow-Up):** Participants with `total_events_joined >= 1` in past events who do **NOT** have a registration in the latest `OPEN` event.
     4. **Peserta Baru (First-Timers):** Participants with `total_events_joined === 1`.
   - **Bulk Outreach Utility:** A **"Copy All WhatsApp Numbers"** button on any filtered list (formatted cleanly for WhatsApp broadcast tools) plus CSV export.
-  - **Manual Profile Edit:** Admin capability to edit a participant's `nim`, `whatsapp`, `full_name`, or `email` in case a student legitimately changes their phone number or makes a typo.
+  - **Manual Profile Edit (`SUPER_ADMIN`):** Super Admin capability to edit a participant's `nim`, `whatsapp`, `full_name`, or `email` (with before/after audit log) in case a student legitimately changes their phone number or makes a typo.
 - **Post-Event Documentation Manager (`/admin/events/[id]/documentation`):**
   - Multi-image uploader for event photos with drag-and-drop reordering and optional captions.
   - Markdown editor for `recap_summary` and input for `material_url` (slides, GitHub repo, or YouTube recording).
@@ -132,10 +132,11 @@ When a user submits a registration for `event_id` (executed inside a database tr
 | `title` | `varchar(255)` | Not Null |
 | `description` | `text` | Not Null (Markdown supported) |
 | `poster_url` | `text` | Nullable |
+| `poster_public_id` | `varchar(255)` | Nullable (Cloudinary `public_id` for cleanup) |
 | `event_date` | `timestamp` | Not Null |
 | `location` | `varchar(255)` | Not Null (Venue name or Online platform label) |
 | `audience_type` | `enum` | `'CAMPUS_ONLY' \| 'PUBLIC'`, Not Null |
-| `status` | `enum` | `'DRAFT' \| 'OPEN' \| 'CLOSED' \| 'COMPLETED'`, Default `'DRAFT'` |
+| `status` | `enum` | `'DRAFT' \| 'OPEN' \| 'CLOSED' \| 'COMPLETED' \| 'CANCELLED'`, Default `'DRAFT'` |
 | `max_quota` | `integer` | Nullable (`NULL` = unlimited) |
 | `custom_fields` | `jsonb` | Default `'[]'` (Array of `{ id, label, type, required, options }`) |
 | `recap_summary` | `text` | Nullable (Post-event summary) |
@@ -162,7 +163,7 @@ When a user submits a registration for `event_id` (executed inside a database tr
 | `id` | `uuid` | Primary Key (`defaultRandom()`) |
 | `event_id` | `uuid` | Foreign Key -> `events.id` (`ON DELETE CASCADE`), Not Null |
 | `participant_id` | `uuid` | Foreign Key -> `participants.id` (`ON DELETE RESTRICT`), Not Null |
-| `custom_answers` | `jsonb` | Default `'{}'` (Key-value map matching `events.custom_fields`) |
+| `custom_answers` | `jsonb` | Default `'[]'` (Snapshot array of `{ fieldId, label, value }` matching `events.custom_fields`) |
 | `registered_at` | `timestamp` | Default `now()`, Not Null |
 | *Constraint* | `UNIQUE` | Composite unique index on `(event_id, participant_id)` |
 
@@ -172,6 +173,7 @@ When a user submits a registration for `event_id` (executed inside a database tr
 | `id` | `uuid` | Primary Key (`defaultRandom()`) |
 | `event_id` | `uuid` | Foreign Key -> `events.id` (`ON DELETE CASCADE`), Not Null |
 | `image_url` | `text` | Not Null |
+| `image_public_id` | `varchar(255)` | Not Null (Cloudinary `public_id` for cleanup) |
 | `caption` | `varchar(255)` | Nullable |
 | `sort_order` | `integer` | Default `0`, Not Null |
 | `uploaded_at` | `timestamp` | Default `now()`, Not Null |
