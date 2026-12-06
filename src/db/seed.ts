@@ -2,11 +2,11 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
-import { account, events, user } from "./schema";
+import { account, eventRegistrations, events, participants, user } from "./schema";
 
 export const PRODUCTION_SEED_OVERRIDE_FLAG = "--allow-production-seed";
 
@@ -146,6 +146,179 @@ async function runSeed(): Promise<void> {
         .onConflictDoNothing({ target: events.slug });
 
       console.log("Seeded development sample events (idempotent).");
+
+      // Seed realistic idempotent participants & registrations across prodis and retention segments.
+      const sampleParticipants = [
+        // ACTIVE + LOYALIST (joined both OPEN workshop & COMPLETED public talk)
+        {
+          whatsapp: "6281271000101",
+          nim: "221420001",
+          fullName: "Rizky Pratama Putra",
+          email: "rizky.pratama@ubd.ac.id",
+          institution: "Universitas Bina Darma",
+          prodi: "Teknik Informatika",
+          events: ["bdca-workshop-web-security-101", "bdca-public-talk-linux-hardening"],
+        },
+        {
+          whatsapp: "6281271000102",
+          nim: "221420014",
+          fullName: "Nadia Rahmawati",
+          email: "nadia.rahma@ubd.ac.id",
+          institution: "Universitas Bina Darma",
+          prodi: "Sistem Informasi",
+          events: ["bdca-workshop-web-security-101", "bdca-public-talk-linux-hardening"],
+        },
+        {
+          whatsapp: "6281271000103",
+          nim: "231420022",
+          fullName: "Dimas Arya Saputra",
+          email: "dimas.arya@ubd.ac.id",
+          institution: "Universitas Bina Darma",
+          prodi: "Teknik Informatika",
+          events: ["bdca-workshop-web-security-101", "bdca-public-talk-linux-hardening"],
+        },
+        // ACTIVE + FIRST_TIMER (joined OPEN workshop only)
+        {
+          whatsapp: "6281271000104",
+          nim: "241420031",
+          fullName: "Siti Aisyah Lestari",
+          email: "siti.aisyah@ubd.ac.id",
+          institution: "Universitas Bina Darma",
+          prodi: "Teknik Informatika",
+          events: ["bdca-workshop-web-security-101"],
+        },
+        {
+          whatsapp: "6281271000105",
+          nim: "231410045",
+          fullName: "Fajar Ramadhan",
+          email: "fajar.ramadhan@ubd.ac.id",
+          institution: "Universitas Bina Darma",
+          prodi: "Manajemen",
+          events: ["bdca-workshop-web-security-101"],
+        },
+        {
+          whatsapp: "6281271000106",
+          nim: "241430018",
+          fullName: "Putri Wulandari",
+          email: "putri.wulandari@ubd.ac.id",
+          institution: "Universitas Bina Darma",
+          prodi: "Ilmu Komunikasi",
+          events: ["bdca-workshop-web-security-101"],
+        },
+        // DROPOFF + FIRST_TIMER (joined COMPLETED public talk only, not in OPEN yet)
+        {
+          whatsapp: "6281271000107",
+          nim: "221420088",
+          fullName: "Muhammad Iqbal Hakim",
+          email: "iqbal.hakim@ubd.ac.id",
+          institution: "Universitas Bina Darma",
+          prodi: "Sistem Informasi",
+          events: ["bdca-public-talk-linux-hardening"],
+        },
+        {
+          whatsapp: "6281271000108",
+          nim: null,
+          fullName: "Bagas Kurniawan",
+          email: "bagas.kurniawan@gmail.com",
+          institution: "Universitas Sriwijaya",
+          prodi: null,
+          events: ["bdca-public-talk-linux-hardening"],
+        },
+        {
+          whatsapp: "6281271000109",
+          nim: null,
+          fullName: "Aulia Zahra",
+          email: "aulia.zahra@gmail.com",
+          institution: "SMK Negeri 2 Palembang",
+          prodi: null,
+          events: ["bdca-public-talk-linux-hardening"],
+        },
+      ] as const;
+
+      await db
+        .insert(participants)
+        .values(
+          sampleParticipants.map((p) => ({
+            whatsapp: p.whatsapp,
+            nim: p.nim,
+            fullName: p.fullName,
+            email: p.email,
+            institution: p.institution,
+            prodi: p.prodi,
+          })),
+        )
+        .onConflictDoNothing({ target: participants.whatsapp });
+
+      const [seededEvents, seededParticipants] = await Promise.all([
+        db
+          .select({ id: events.id, slug: events.slug })
+          .from(events)
+          .where(
+            inArray(events.slug, [
+              "bdca-workshop-web-security-101",
+              "bdca-public-talk-linux-hardening",
+            ]),
+          ),
+        db
+          .select({ id: participants.id, whatsapp: participants.whatsapp })
+          .from(participants)
+          .where(
+            inArray(
+              participants.whatsapp,
+              sampleParticipants.map((p) => p.whatsapp),
+            ),
+          ),
+      ]);
+
+      const eventIdBySlug = new Map(seededEvents.map((e) => [e.slug, e.id]));
+      const participantIdByWa = new Map(
+        seededParticipants.map((p) => [p.whatsapp, p.id]),
+      );
+
+      const registrationRows: Array<{
+        eventId: string;
+        participantId: string;
+        customAnswers: schema.CustomAnswerSnapshot[];
+      }> = [];
+
+      for (const p of sampleParticipants) {
+        const participantId = participantIdByWa.get(p.whatsapp);
+        if (!participantId) continue;
+        for (const slug of p.events) {
+          const eventId = eventIdBySlug.get(slug);
+          if (!eventId) continue;
+          registrationRows.push({
+            eventId,
+            participantId,
+            customAnswers:
+              slug === "bdca-workshop-web-security-101"
+                ? [
+                    {
+                      fieldId: "attendance_commitment",
+                      label: "Siap hadir pada tanggal event?",
+                      value: "Siap",
+                    },
+                  ]
+                : [],
+          });
+        }
+      }
+
+      if (registrationRows.length > 0) {
+        await db
+          .insert(eventRegistrations)
+          .values(registrationRows)
+          .onConflictDoNothing({
+            target: [
+              eventRegistrations.eventId,
+              eventRegistrations.participantId,
+            ],
+          });
+      }
+
+      console.log(
+        `Seeded ${sampleParticipants.length} development sample participants & ${registrationRows.length} registrations (idempotent).`,
+      );
     }
   } finally {
     await client.end();
