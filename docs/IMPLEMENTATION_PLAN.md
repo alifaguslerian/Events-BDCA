@@ -138,16 +138,18 @@ This document is the step-by-step execution roadmap for coding agents. Work **st
 - Build `/admin/participants` directory with combinable filter controls and 1-click **"Copy Nomor WA"** bulk utility.
 
 ### Expected Files
-- `src/lib/csv.ts`, `src/lib/services/audit.ts`, `src/lib/services/events.ts`, `src/lib/services/retention.ts`
-- `src/app/api/admin/events/**`, `src/app/api/admin/participants/route.ts`
-- `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/app/admin/events/**`, `src/app/admin/participants/page.tsx`
-- `src/components/admin/CustomFieldBuilder.tsx`, `src/components/admin/RetentionTable.tsx`, `src/components/admin/CopyWaButton.tsx`
+- `src/lib/http.ts`, `src/lib/utils/csv.ts`, `src/lib/validators/event.ts`
+- `src/lib/services/audit.ts`, `src/lib/services/events.ts`, `src/lib/services/analytics.ts`, `src/lib/services/export.ts`, `src/lib/services/retention.ts`
+- `src/app/api/admin/events/**`, `src/app/api/admin/analytics/prodi/route.ts`, `src/app/api/admin/participants/**`
+- `src/app/admin/(dashboard)/layout.tsx`, `src/app/admin/(dashboard)/page.tsx`, `src/app/admin/(dashboard)/events/**`, `src/app/admin/(dashboard)/participants/page.tsx`
+- `src/components/admin/admin-shell.tsx`, `src/components/admin/prodi-charts.tsx`, `src/components/admin/custom-field-builder.tsx`, `src/components/admin/event-form.tsx`, `src/components/admin/event-registrants-table.tsx`, `src/components/admin/retention-table.tsx`, `src/components/admin/copy-wa-button.tsx`
 
 ### Checklist & Acceptance Criteria
-- [ ] Lowering `max_quota` below active registrant count is rejected cleanly.
-- [ ] CSV export escapes formula injection payloads and streams/caps safely.
-- [ ] Retention filters can be combined (e.g., `LOYALIST` + `DROPOFF`) and exclude `CANCELLED` events.
-- [ ] Every event create/update/delete writes a sanitized entry to `audit_logs`.
+- [x] Lowering `max_quota` below active registrant count is rejected cleanly.
+- [x] CSV export escapes formula injection payloads and streams/caps safely (both event registrants & filtered CRM participants).
+- [x] Retention filters can be combined (e.g., `LOYALIST` + `DROPOFF`) and exclude `CANCELLED` events.
+- [x] Every event create/update/delete and registration cancellation writes a sanitized entry to `audit_logs`.
+- [x] Dashboard Prodi/Jurusan analytics (Recharts Donut & Bar charts) aggregate case-insensitively with event filter and `Umum / Eksternal` fallback.
 
 ### Verification Gate
 - `npx tsc --noEmit`

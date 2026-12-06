@@ -7,7 +7,7 @@ This document is the technical contract for **BDCA Event Management & Participan
 | # | Area | Final Decision |
 | --- | --- | --- |
 | 01 | **Framework** | Next.js 16 (App Router, TypeScript strict mode, `src/proxy.ts`, awaited Request APIs) |
-| 02 | **Database & ORM** | Supabase PostgreSQL (Transaction Pooler) + Drizzle ORM + `postgres` (`max: 1`, `prepare: false`) |
+| 02 | **Database & ORM** | Supabase PostgreSQL (Transaction Pooler) + Drizzle ORM + `postgres` (`max: 5` prod / `10` dev, `prepare: false`, `globalThis` HMR singleton) |
 | 03 | **Authentication** | Better-Auth (`emailAndPassword` enabled, `disableSignUp: true`), seeded accounts |
 | 04 | **Authorization** | 2 Roles (`SUPER_ADMIN` & `COMMITTEE`) enforced server-side via `requireStaff()` / `requireSuperAdmin()` |
 | 05 | **API & Read Strategy** | RSC for direct Drizzle reads; Route Handlers (`src/app/api/...`) for all mutations, exports, filters, and upload signing |
@@ -27,35 +27,39 @@ src/
 │   │   ├── page.tsx                             # Public Event Hub (Featured, Upcoming & Past Archive)
 │   │   └── events/[slug]/page.tsx               # Event Detail, OG Metadata, Registration Form, or Recap Gallery
 │   ├── admin/
-│   │   ├── layout.tsx                           # Server-guarded admin shell
 │   │   ├── login/page.tsx                       # Admin sign-in page
-│   │   ├── page.tsx                             # Overview KPIs & active event quota progress
-│   │   ├── events/
-│   │   │   ├── page.tsx                         # Events management list
-│   │   │   ├── new/page.tsx                     # Create event + dynamic custom fields builder
-│   │   │   └── [id]/
-│   │   │       ├── page.tsx                     # Edit event, registrant list & CSV export
-│   │   │       └── documentation/page.tsx       # Post-event photo & recap manager
-│   │   ├── participants/
-│   │   │   └── page.tsx                         # Master Participant DB + 4 Independent Retention Filters
-│   │   ├── users/
-│   │   │   └── page.tsx                         # [SUPER_ADMIN] Manage COMMITTEE accounts
-│   │   └── audit-logs/
-│   │       └── page.tsx                         # [SUPER_ADMIN] View admin activity & failed media cleanups
+│   │   └── (dashboard)/
+│   │       ├── layout.tsx                       # Server-guarded admin shell (requireStaff)
+│   │       ├── page.tsx                         # Overview KPIs, Prodi Donut/Bar charts & recent events
+│   │       ├── events/
+│   │       │   ├── page.tsx                     # Events management list
+│   │       │   ├── new/page.tsx                 # Create event + dynamic custom fields builder
+│   │       │   └── [id]/
+│   │       │       ├── page.tsx                 # Edit event, registrant list & CSV export
+│   │       │       └── documentation/page.tsx   # Post-event photo & recap manager
+│   │       ├── participants/
+│   │       │   └── page.tsx                     # Master Participant DB + 4 Independent Retention Filters
+│   │       ├── users/
+│   │       │   └── page.tsx                     # [SUPER_ADMIN] Manage COMMITTEE accounts
+│   │       └── audit-logs/
+│   │           └── page.tsx                     # [SUPER_ADMIN] View admin activity & failed media cleanups
 │   └── api/
 │       ├── auth/[...all]/route.ts               # Better-Auth handler
 │       ├── events/[slug]/register/route.ts      # Public POST registration endpoint (rate-limited)
 │       └── admin/
+│           ├── analytics/prodi/route.ts         # GET prodi/jurusan distribution (all or by eventId)
 │           ├── events/
 │           │   ├── route.ts                     # GET list, POST create event
 │           │   └── [id]/
-│           │       ├── route.ts                 # PATCH update event, DELETE event
-│           │       ├── registrants/route.ts     # GET registrants (supports ?format=csv)
+│           │       ├── route.ts                 # GET detail, PATCH update event, DELETE event
+│           │       ├── registrants/route.ts     # GET registrants (?format=csv), DELETE cancel registration
+│           │       ├── export/route.ts          # GET safe CSV export of event registrants
 │           │       └── documentation/
 │           │           ├── route.ts             # POST save uploaded photo metadata, PATCH reorder
 │           │           └── [docId]/route.ts     # DELETE photo (DB + Cloudinary destroy)
 │           ├── participants/
 │           │   ├── route.ts                     # GET master DB with retention segment filters
+│           │   ├── export/route.ts              # GET safe CSV export of filtered CRM participants
 │           │   └── [id]/route.ts                # [SUPER_ADMIN] PATCH/DELETE participant record
 │           ├── users/route.ts                   # [SUPER_ADMIN] Create/deactivate COMMITTEE users
 │           └── upload/sign/route.ts             # POST generate Cloudinary upload signature
@@ -69,10 +73,13 @@ src/
 │   ├── auth-guards.ts                           # Pure requireStaff/requireSuperAdmin session evaluators
 │   ├── auth.ts                                  # Better-Auth config + requireStaff() / requireSuperAdmin()
 │   ├── auth-client.ts                           # Better-Auth browser client
+│   ├── cache.ts                                 # Next.js unstable_cache wrappers & revalidateTag invalidation
 │   ├── cloudinary.ts                            # Server-side signing, folder validation, URL helpers & destroy()
-│   ├── csv.ts                                   # Safe CSV generator with formula injection escaping
 │   ├── errors.ts                                # Typed app errors (UnauthorizedError, ForbiddenError, ConflictError, etc.)
 │   ├── format.ts                                # Indonesian date/time, quota, status & OG URL formatters
+│   ├── http.ts                                  # UUID validation, revalidateEventPaths(), and safe handleApiError()
+│   ├── utils/
+│   │   └── csv.ts                               # Safe UTF-8 BOM CSV generator with formula injection escaping
 │   ├── validators/
 │   │   ├── event.ts                             # Zod schemas for events & custom_fields
 │   │   ├── registration.ts                      # Zod schemas + normalizeParticipantInput()
@@ -81,13 +88,15 @@ src/
 │       ├── rate-limit.ts                        # PostgreSQL-backed atomic rate limiter for public endpoints
 │       ├── registration.ts                      # Transactional registerParticipantToEvent()
 │       ├── events.ts                            # Event CRUD, quota-safe updates, and audit logging
+│       ├── analytics.ts                         # Dashboard KPIs & case-insensitive prodi/jurusan distribution
+│       ├── export.ts                            # Event registrants & CRM participants CSV builders
 │       ├── retention.ts                         # Master DB & 4 independent retention segment queries
 │       ├── documentation.ts                     # Documentation save/reorder/delete + Cloudinary cleanup
 │       └── audit.ts                             # Centralized writeAuditLog() helper
 └── components/
     ├── ui/                                      # shadcn/ui primitives
     ├── public/                                  # public-navbar, public-footer, status-badges, event-poster-fallback, quota-progress, agenda-timeline, archive-photo-card, registration-form, DocGallery
-    └── admin/                                   # CustomFieldBuilder, RetentionTable, CopyWaButton, ImageUploader
+    └── admin/                                   # admin-shell, prodi-charts, custom-field-builder, event-form, event-registrants-table, retention-table, copy-wa-button, ImageUploader
 ```
 
 ## 3. Next.js 16 Conventions
@@ -105,15 +114,16 @@ src/
 ## 4. Database Connection & Schema Architecture
 
 ### 4.1. Supabase Transaction Pooler Client (`src/db/index.ts`)
-Instantiate the Postgres.js client **once at module scope** to prevent connection exhaustion in Vercel Serverless:
+Instantiate the Postgres.js client **once at module scope** (cached on `globalThis` in development to prevent HMR leaks) with `max: 5` in production (`10` in development) so parallel `Promise.all()` queries execute concurrently without serial queueing:
 
 ```ts
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { getServerEnv } from "@/lib/env";
 import * as schema from "./schema";
 
-const client = postgres(process.env.DATABASE_URL!, {
-  max: 1,
+const client = postgres(getServerEnv().DATABASE_URL, {
+  max: process.env.NODE_ENV === "production" ? 5 : 10,
   prepare: false,
   ssl: "require",
 });
@@ -177,6 +187,8 @@ export const participants = pgTable(
 
 ### 5.1. Better-Auth Configuration (`src/lib/auth.ts`)
 - Configure `emailAndPassword: { enabled: true, disableSignUp: true }`.
+- Enable signed `session.cookieCache: { enabled: true, maxAge: 60 }` + per-request `React.cache` deduplication for fast RSC navigation.
+- Always bypass cookie cache (`disableCookieCache: true`) in `requireSuperAdmin()` and all admin write/mutation endpoints (`POST`/`PATCH`/`DELETE`) so deactivated accounts are blocked immediately.
 - If any OAuth provider is ever added in the future, explicitly set `disableSignUp: true` and `disableImplicitSignUp: true`.
 
 ### 5.2. Server-Side Authorization Helpers
