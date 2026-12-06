@@ -72,12 +72,12 @@ src/
 │   ├── cloudinary.ts                            # Server-side signing, folder validation, URL helpers & destroy()
 │   ├── csv.ts                                   # Safe CSV generator with formula injection escaping
 │   ├── errors.ts                                # Typed app errors (UnauthorizedError, ForbiddenError, ConflictError, etc.)
-│   ├── rate-limit.ts                            # PostgreSQL-backed rate limiter for public endpoints
 │   ├── validators/
 │   │   ├── event.ts                             # Zod schemas for events & custom_fields
 │   │   ├── registration.ts                      # Zod schemas + normalizeParticipantInput()
 │   │   └── upload.ts                            # Zod schemas for Cloudinary metadata verification
 │   └── services/
+│       ├── rate-limit.ts                        # PostgreSQL-backed atomic rate limiter for public endpoints
 │       ├── registration.ts                      # Transactional registerParticipantToEvent()
 │       ├── events.ts                            # Event CRUD, quota-safe updates, and audit logging
 │       ├── retention.ts                         # Master DB & 4 independent retention segment queries
@@ -221,6 +221,6 @@ Only registrations linked to non-cancelled events (`events.status !== 'CANCELLED
 4. **Deletion & Fallback:** Update/delete DB first, then call `cloudinary.uploader.destroy(oldPublicId)` server-side. On failure, record `MEDIA_CLEANUP_FAILED` in `audit_logs` for manual cleanup.
 
 ## 8. Security, Rate Limiting & CSV Export
-- **Rate Limiting (`src/lib/rate-limit.ts`):** Atomic PostgreSQL upsert against `rate_limits` with expired-row cleanup (per IP: 10 req/10m; per IP + event: 5 req/10m -> HTTP `429`). No CAPTCHA in v1.
+- **Rate Limiting (`src/lib/services/rate-limit.ts`):** Atomic PostgreSQL upsert against `rate_limits` with hashed event scope keys and post-response expired-row cleanup (per IP: 10 req/10m; per IP + event: 5 req/10m -> HTTP `429`). No CAPTCHA in v1.
 - **CSV Protection (`src/lib/csv.ts`):** Prefix cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with `'`.
 - **Environment Separation:** Separate Dev, Preview, and Prod `DATABASE_URL` values. `drizzle.config.ts` prefers optional `DIRECT_URL` (port 5432 Session Pooler/Direct) for DDL migrations and falls back to `DATABASE_URL`. `src/db/seed.ts` aborts in `production` unless an explicit override flag is provided.

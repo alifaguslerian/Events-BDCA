@@ -55,7 +55,7 @@ This document is the step-by-step execution roadmap for coding agents. Work **st
 
 ### Scope
 - Implement `normalizeParticipantInput()` (`whatsapp` -> canonical `628...`, `nim` -> uppercase or `null`, `fullName` -> collapsed spaces, `email` -> lowercase) and Zod schemas.
-- Implement PostgreSQL-backed atomic rate limiter (`src/lib/rate-limit.ts`) with expired-row cleanup (per IP: 10 req/10m; per IP + event: 5 req/10m).
+- Implement PostgreSQL-backed atomic rate limiter (`src/lib/services/rate-limit.ts`) with expired-row cleanup (per IP: 10 req/10m; per IP + event: 5 req/10m).
 - Implement `registerParticipantToEvent()` inside `db.transaction()`:
   - Lock `events` row with `SELECT ... FOR UPDATE`.
   - Verify event `status === 'OPEN'` and quota not exceeded.
@@ -66,20 +66,20 @@ This document is the step-by-step execution roadmap for coding agents. Work **st
 
 ### Expected Files
 - `src/lib/validators/registration.ts`
-- `src/lib/rate-limit.ts`
+- `src/lib/services/rate-limit.ts`
 - `src/lib/services/registration.ts`
 - `src/app/api/events/[slug]/register/route.ts`
 - `src/lib/services/__tests__/registration.integration.test.ts`
 
 ### Checklist & Acceptance Criteria
-- [ ] Integration tests run against a **real PostgreSQL test database** (not mocked).
-- [ ] New participant registration works for both `CAMPUS_ONLY` and `PUBLIC`.
-- [ ] Returning participant links via `whatsapp`, updates `fullName`/`email`, and enriches `nim` if previously `null`.
-- [ ] Two distinct participants with the exact same `fullName` both succeed.
-- [ ] Same participant registering twice for the same event returns HTTP `409` with `"Kamu sudah terdaftar pada event ini."`.
-- [ ] Cross-conflict (existing NIM with different WA, or existing WA with different NIM) returns HTTP `409` without auto-merging.
-- [ ] Concurrent requests targeting the last 1 quota slot allow exactly 1 winner and reject the rest.
-- [ ] Rate limiter enforces limits atomically and returns HTTP `429`.
+- [x] Integration tests run against a **real PostgreSQL test database** (not mocked).
+- [x] New participant registration works for both `CAMPUS_ONLY` and `PUBLIC`.
+- [x] Returning participant links via `whatsapp`, updates `fullName`/`email`, and enriches `nim` if previously `null`.
+- [x] Two distinct participants with the exact same `fullName` both succeed.
+- [x] Same participant registering twice for the same event returns HTTP `409` with `"Kamu sudah terdaftar pada event ini."`.
+- [x] Cross-conflict (existing NIM with different WA, or existing WA with different NIM) returns HTTP `409` without auto-merging.
+- [x] Concurrent requests targeting the last 1 quota slot allow exactly 1 winner and reject the rest.
+- [x] Rate limiter enforces limits atomically and returns HTTP `429`.
 
 ### Verification Gate
 - `npx tsc --noEmit`
