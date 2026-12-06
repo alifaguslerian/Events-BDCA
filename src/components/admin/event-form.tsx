@@ -4,6 +4,10 @@ import { AlertCircle, CheckCircle2, Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { CustomFieldBuilder } from "@/components/admin/custom-field-builder";
+import {
+  type PosterMediaValue,
+  PosterUploader,
+} from "@/components/admin/poster-uploader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -18,6 +22,8 @@ export interface EditableEventData {
   slug: string;
   title: string;
   description: string;
+  posterUrl: string | null;
+  posterPublicId: string | null;
   eventDateIso: string;
   location: string;
   audienceType: AudienceType;
@@ -77,6 +83,11 @@ export function EventForm({ mode, initialEvent }: EventFormProps) {
   const [customFields, setCustomFields] = React.useState<
     CustomFieldDefinition[]
   >(initialEvent?.customFields ?? []);
+  const [posterMedia, setPosterMedia] = React.useState<PosterMediaValue>({
+    posterUrl: initialEvent?.posterUrl ?? null,
+    posterPublicId: initialEvent?.posterPublicId ?? null,
+  });
+  const [posterDirty, setPosterDirty] = React.useState(false);
 
   const [isSaving, setIsSaving] = React.useState(false);
   const [isDeleting, setIsDeleting] = React.useState(false);
@@ -114,6 +125,18 @@ export function EventForm({ mode, initialEvent }: EventFormProps) {
         recapSummary: recapSummary.trim() || null,
         materialUrl: materialUrl.trim() || null,
         customFields,
+        ...(posterDirty || mode === "create"
+          ? {
+              posterUrl: posterMedia.posterUrl,
+              posterPublicId: posterMedia.posterPublicId,
+              ...(posterMedia.posterFormat
+                ? { posterFormat: posterMedia.posterFormat }
+                : {}),
+              ...(posterMedia.posterBytes
+                ? { posterBytes: posterMedia.posterBytes }
+                : {}),
+            }
+          : {}),
       };
 
       const endpoint =
@@ -146,6 +169,7 @@ export function EventForm({ mode, initialEvent }: EventFormProps) {
         return;
       }
 
+      setPosterDirty(false);
       setSuccessMessage(body?.message ?? "Perubahan event berhasil disimpan.");
       router.refresh();
     } catch {
@@ -347,6 +371,16 @@ export function EventForm({ mode, initialEvent }: EventFormProps) {
           />
         </div>
       </div>
+
+      <PosterUploader
+        value={posterMedia}
+        onChange={(next) => {
+          setPosterMedia(next);
+          setPosterDirty(true);
+        }}
+        isDirty={posterDirty}
+        disabled={isSaving || isDeleting}
+      />
 
       <CustomFieldBuilder
         fields={customFields}

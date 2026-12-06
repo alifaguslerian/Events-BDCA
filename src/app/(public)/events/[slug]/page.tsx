@@ -13,7 +13,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { DocGallery } from "@/components/public/doc-gallery";
 import { EventPosterFallback } from "@/components/public/event-poster-fallback";
+import { MarkdownRecap } from "@/components/public/markdown-recap";
 import { RegistrationForm } from "@/components/public/registration-form";
 import {
   AudienceBadge,
@@ -329,9 +331,7 @@ export default async function PublicEventDetailPage({
               </div>
 
               {event.recapSummary ? (
-                <p className="text-sm leading-relaxed whitespace-pre-line text-[var(--muted-ink)] sm:text-base">
-                  {event.recapSummary}
-                </p>
+                <MarkdownRecap content={event.recapSummary} />
               ) : (
                 <p className="text-sm text-[var(--muted-ink)]">
                   Ringkasan kegiatan belum ditambahkan oleh panitia.
@@ -354,29 +354,7 @@ export default async function PublicEventDetailPage({
               ) : null}
 
               {docs.length > 0 ? (
-                <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
-                  {docs.map((doc) => (
-                    <figure
-                      key={doc.id}
-                      className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--paper)]"
-                    >
-                      <div className="relative aspect-video w-full">
-                        <Image
-                          src={resolveResponsiveImageUrl(doc.imageUrl, 1200)}
-                          alt={doc.caption ?? `Dokumentasi ${event.title}`}
-                          fill
-                          sizes="(max-width: 640px) 100vw, 50vw"
-                          className="object-cover"
-                        />
-                      </div>
-                      {doc.caption ? (
-                        <figcaption className="px-3.5 py-2.5 text-xs text-[var(--muted-ink)]">
-                          {doc.caption}
-                        </figcaption>
-                      ) : null}
-                    </figure>
-                  ))}
-                </div>
+                <DocGallery eventTitle={event.title} items={docs} />
               ) : (
                 <div className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-5 text-sm text-[var(--muted-ink)]">
                   <ImageIcon

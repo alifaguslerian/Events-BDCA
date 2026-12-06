@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Images } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyEventLinkButton } from "@/components/admin/copy-event-link-button";
@@ -60,7 +60,7 @@ export default async function AdminEventDetailPage({
         <div className="space-y-2">
           <Link
             href="/admin/events"
-            className="inline-flex min-h-[40px] items-center gap-2 text-xs font-semibold text-[var(--muted-ink)] hover:text-[var(--ink)]"
+            className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[var(--muted-ink)] hover:text-[var(--ink)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Kembali ke Daftar Event</span>
@@ -77,13 +77,21 @@ export default async function AdminEventDetailPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:pt-8">
+          <Link
+            href={`/admin/events/${event.id}/documentation`}
+            prefetch={true}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#bfd7fa] bg-[#edf5fd] px-3.5 text-xs font-semibold text-[#0c3687] transition-colors hover:bg-[#dce9fc]"
+          >
+            <Images className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Dokumentasi &amp; Rekap</span>
+          </Link>
           <CopyEventLinkButton slug={event.slug} size="md" />
           {event.status !== "DRAFT" ? (
             <Link
               href={`/events/${event.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)]"
             >
               <span>Lihat Halaman Publik</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -99,6 +107,8 @@ export default async function AdminEventDetailPage({
           slug: event.slug,
           title: event.title,
           description: event.description,
+          posterUrl: event.posterUrl,
+          posterPublicId: event.posterPublicId,
           eventDateIso: event.eventDate.toISOString(),
           location: event.location,
           audienceType: event.audienceType,
