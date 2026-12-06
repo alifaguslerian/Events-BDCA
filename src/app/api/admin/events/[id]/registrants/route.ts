@@ -21,7 +21,7 @@ interface RouteContext {
 
 export async function GET(request: NextRequest, context: RouteContext) {
   try {
-    await requireStaff(request.headers);
+    await requireStaff(request.headers, { disableCookieCache: true });
     const { id } = await context.params;
     if (!isValidUuid(id)) {
       throw new ValidationError("ID event tidak valid.");

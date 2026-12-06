@@ -19,6 +19,17 @@ export const REGISTRATION_RATE_LIMITS = {
   },
 } as const;
 
+export const LOGIN_RATE_LIMITS = {
+  perIp: {
+    limit: 25,
+    windowSeconds: 15 * 60,
+  },
+  perIpEmail: {
+    limit: 8,
+    windowSeconds: 15 * 60,
+  },
+} as const;
+
 export interface RateLimitCheckOptions {
   key: string;
   limit: number;
@@ -183,5 +194,51 @@ export async function enforceRegistrationRateLimit(params: {
       "Terlalu banyak percobaan pendaftaran untuk event ini. Silakan coba lagi beberapa menit lagi.",
       eventResult.retryAfterSeconds,
     );
+  }
+}
+
+/**
+ * Enforces dual-key brute-force protection for admin email/password login:
+ * - Per IP: 25 attempts / 15m (prevents cross-email spraying without locking campus Wi-Fi)
+ * - Per IP + SHA-256(lowercase email): 8 attempts / 15m (never stores plaintext email in rate_limits)
+ */
+export async function enforceLoginRateLimit(params: {
+  ip: string;
+  email?: string | null;
+  db?: AppDatabase;
+}): Promise<void> {
+  const database = params.db ?? defaultDb;
+  const safeIp = params.ip.trim().slice(0, 64) || "unknown";
+
+  const ipResult = await checkRateLimit({
+    key: `auth:login:ip:${safeIp}`,
+    limit: LOGIN_RATE_LIMITS.perIp.limit,
+    windowSeconds: LOGIN_RATE_LIMITS.perIp.windowSeconds,
+    db: database,
+  });
+
+  if (!ipResult.allowed) {
+    throw new RateLimitError(
+      "Terlalu banyak percobaan masuk dari jaringan Anda. Silakan tunggu beberapa menit sebelum mencoba lagi.",
+      ipResult.retryAfterSeconds,
+    );
+  }
+
+  const normalizedEmail = params.email?.trim().toLowerCase();
+  if (normalizedEmail) {
+    const emailHash = hashRateLimitScope(normalizedEmail);
+    const emailResult = await checkRateLimit({
+      key: `auth:login:email:${emailHash}:${safeIp}`,
+      limit: LOGIN_RATE_LIMITS.perIpEmail.limit,
+      windowSeconds: LOGIN_RATE_LIMITS.perIpEmail.windowSeconds,
+      db: database,
+    });
+
+    if (!emailResult.allowed) {
+      throw new RateLimitError(
+        "Terlalu banyak percobaan masuk untuk akun ini. Silakan tunggu beberapa menit sebelum mencoba lagi.",
+        emailResult.retryAfterSeconds,
+      );
+    }
   }
 }

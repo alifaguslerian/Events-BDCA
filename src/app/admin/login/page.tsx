@@ -12,6 +12,10 @@ import {
 export const metadata: Metadata = {
   title: "Masuk Admin",
   description: "Halaman masuk pengurus Bina Darma Cyber Army.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 interface AdminLoginPageProps {

@@ -36,6 +36,12 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       });
 
       if (result.error) {
+        if (result.error.status === 429) {
+          setErrorMessage(
+            "Terlalu banyak percobaan masuk. Silakan tunggu beberapa menit lalu coba lagi.",
+          );
+          return;
+        }
         setErrorMessage(
           "Email atau kata sandi salah, atau akun Anda tidak aktif.",
         );
