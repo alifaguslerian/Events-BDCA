@@ -213,6 +213,7 @@ export function AgendaTimeline({
 
                   <Link
                     href={`/events/${event.slug}`}
+                    prefetch={true}
                     className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)]"
                   >
                     <span>Detail</span>

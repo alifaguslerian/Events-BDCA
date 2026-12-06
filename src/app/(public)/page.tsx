@@ -254,10 +254,11 @@ export default async function PublicEventHubPage() {
 
                 {/* Primary Action */}
                 <div className="mt-7 border-t border-[var(--line)] pt-6">
-                  <Link
-                    href={`/events/${spotlightEvent.slug}#daftar`}
-                    className="btn-bdca-primary flex w-full items-center justify-center gap-2 px-6 text-sm"
-                  >
+                    <Link
+                      href={`/events/${spotlightEvent.slug}#daftar`}
+                      prefetch={true}
+                      className="btn-bdca-primary flex w-full items-center justify-center gap-2 px-6 text-sm"
+                    >
                     <span>
                       {spotlightIsFull
                         ? "Lihat Info Event"

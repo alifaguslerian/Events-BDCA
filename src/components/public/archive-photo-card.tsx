@@ -31,6 +31,7 @@ export function ArchivePhotoCard({ event }: { event: ArchivePhotoCardItem }) {
     <article className="group relative overflow-hidden rounded-xl border border-[var(--line)] bg-[#101c33]">
       <Link
         href={`/events/${event.slug}`}
+        prefetch={true}
         className="block aspect-[16/10] w-full overflow-hidden"
       >
         <div className="relative h-full w-full">
