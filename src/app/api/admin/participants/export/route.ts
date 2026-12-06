@@ -11,7 +11,7 @@ import { createCsvResponse } from "@/lib/utils/csv";
 
 export async function GET(request: NextRequest) {
   try {
-    await requireStaff(request.headers);
+    await requireStaff(request.headers, { disableCookieCache: true });
 
     const sp = request.nextUrl.searchParams;
     const segments = parseRetentionSegments(sp.getAll("segment"));

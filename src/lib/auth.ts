@@ -15,6 +15,7 @@ import {
   type StaffSession,
 } from "@/lib/auth-guards";
 import { getServerEnv } from "@/lib/env";
+import { ForbiddenError } from "@/lib/errors";
 
 export {
   assertStaffSession,
@@ -150,4 +151,20 @@ export async function requireSuperAdmin(
     : await getRequestSession(true);
 
   return assertSuperAdminSession(rawSession as RawSessionLike | null);
+}
+
+/**
+ * Server Component page guard for SUPER_ADMIN-only pages (/admin/users, /admin/audit-logs).
+ * Always bypasses cookie cache. Redirects unauthenticated visitors to /admin/login
+ * and COMMITTEE users cleanly back to /admin.
+ */
+export async function requireSuperAdminOrRedirect(): Promise<StaffSession> {
+  try {
+    return await requireSuperAdmin();
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      redirect("/admin");
+    }
+    redirect("/admin/login");
+  }
 }

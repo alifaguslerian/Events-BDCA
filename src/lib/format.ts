@@ -57,6 +57,11 @@ export function formatEventTimeWib(date: Date): string {
   return `${TIME_FORMATTER.format(date)} WIB`;
 }
 
+export function formatDateTimeWib(value: Date | string): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  return `${SHORT_DATE_FORMATTER.format(date)}, ${TIME_FORMATTER.format(date)} WIB`;
+}
+
 export function formatDayNumber(date: Date): string {
   return DAY_FORMATTER.format(date);
 }
