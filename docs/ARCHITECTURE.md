@@ -83,7 +83,7 @@ src/
 │   ├── validators/
 │   │   ├── event.ts                             # Zod schemas for events & custom_fields
 │   │   ├── registration.ts                      # Zod schemas + normalizeParticipantInput()
-│   │   └── upload.ts                            # Zod schemas for Cloudinary metadata verification
+│   │   └── media.ts                             # Zod schemas + strict validateCloudinaryAsset()
 │   └── services/
 │       ├── rate-limit.ts                        # PostgreSQL-backed atomic rate limiter for public endpoints
 │       ├── registration.ts                      # Transactional registerParticipantToEvent()
@@ -95,8 +95,8 @@ src/
 │       └── audit.ts                             # Centralized writeAuditLog() helper
 └── components/
     ├── ui/                                      # shadcn/ui primitives
-    ├── public/                                  # public-navbar, public-footer, status-badges, event-poster-fallback, quota-progress, agenda-timeline, archive-photo-card, registration-form, DocGallery
-    └── admin/                                   # admin-shell, prodi-charts, custom-field-builder, event-form, event-registrants-table, retention-table, copy-wa-button, ImageUploader
+    ├── public/                                  # public-navbar, public-footer, status-badges, event-poster-fallback, quota-progress, agenda-timeline, archive-photo-card, registration-form, doc-gallery, markdown-recap
+    └── admin/                                   # admin-shell, prodi-charts, custom-field-builder, event-form, event-detail-tabs, event-registrants-table, retention-table, copy-wa-button, copy-event-link-button, poster-uploader, documentation-manager
 ```
 
 ## 3. Next.js 16 Conventions

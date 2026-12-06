@@ -174,22 +174,22 @@ This document is the step-by-step execution roadmap for coding agents. Work **st
 - Render public Documentation & Recap Gallery on `/events/[slug]` when `status === 'COMPLETED'`.
 
 ### Expected Files
-- `src/lib/cloudinary.ts`, `src/lib/validators/upload.ts`, `src/lib/services/documentation.ts`
+- `src/lib/cloudinary.ts`, `src/lib/validators/media.ts`, `src/lib/services/documentation.ts`
 - `src/app/api/admin/upload/sign/route.ts`, `src/app/api/admin/events/[id]/documentation/**`
-- `src/app/admin/events/[id]/documentation/page.tsx`
-- `src/components/admin/ImageUploader.tsx`, `src/components/public/DocGallery.tsx`
+- `src/app/admin/(dashboard)/events/[id]/documentation/page.tsx`
+- `src/components/admin/poster-uploader.tsx`, `src/components/admin/documentation-manager.tsx`, `src/components/public/doc-gallery.tsx`, `src/components/public/markdown-recap.tsx`
 
 ### Checklist & Acceptance Criteria
-- [ ] `CLOUDINARY_API_SECRET` is never exposed to the client bundle.
-- [ ] Server rejects forged `public_id` values outside allowed folder prefixes.
-- [ ] Frontend images load via `f_auto,q_auto` transformations.
-- [ ] Failed Cloudinary `destroy()` calls do not crash user actions and are logged as `MEDIA_CLEANUP_FAILED`.
-- [ ] Completed events display documentation gallery and recap cleanly on `/events/[slug]`.
+- [x] `CLOUDINARY_API_SECRET` is never exposed to the client bundle.
+- [x] Server rejects forged `public_id` values outside allowed folder prefixes (including prefix collisions, percent-encoded traversal, and transformation injection).
+- [x] Frontend images load via `f_auto,q_auto` transformations.
+- [x] Failed Cloudinary `destroy()` calls do not crash user actions and are logged as `MEDIA_CLEANUP_FAILED`.
+- [x] Completed events display documentation gallery (with accessible Lightbox) and safe Markdown recap cleanly on `/events/[slug]`.
 
 ### Verification Gate
 - `npx tsc --noEmit`
 - `npx vitest run` (Cloudinary validator & cleanup fallback tests)
-- Manual upload/delete verification against non-production Cloudinary folder.
+- Manual upload/delete verification against non-production Cloudinary folder *(menunggu kredensial Cloudinary diisi di `.env.local` oleh pengguna)*.
 
 ### Subagent Review
 - **`security-reviewer`** (upload signing auth, `public_id` validation, secret isolation)
