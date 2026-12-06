@@ -1,8 +1,20 @@
 "use client";
 
-import { Download, Loader2, RotateCcw, Search } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  Loader2,
+  Pencil,
+  RotateCcw,
+  Search,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
 import * as React from "react";
 import { CopyWaButton } from "@/components/admin/copy-wa-button";
+import {
+  type EditableParticipantData,
+  ParticipantCorrectionModal,
+} from "@/components/admin/participant-correction-modal";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { EventStatus } from "@/db/schema";
@@ -41,6 +53,7 @@ interface RetentionTableProps {
   availableEvents: SerializedRetentionEvent[];
   availableProdis: string[];
   initialParticipants: SerializedRetentionParticipant[];
+  isSuperAdmin?: boolean;
 }
 
 const SEGMENT_PILLS: ReadonlyArray<{
@@ -75,7 +88,9 @@ export function RetentionTable({
   availableEvents,
   availableProdis,
   initialParticipants,
+  isSuperAdmin = false,
 }: RetentionTableProps) {
+  const router = useRouter();
   const [selectedSegments, setSelectedSegments] = React.useState<
     RetentionSegment[]
   >([]);
@@ -90,6 +105,11 @@ export function RetentionTable({
     React.useState<SerializedRetentionParticipant[]>(initialParticipants);
   const [isLoading, setIsLoading] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [correctionTarget, setCorrectionTarget] =
+    React.useState<EditableParticipantData | null>(null);
+  const [correctionSuccess, setCorrectionSuccess] = React.useState<
+    string | null
+  >(null);
 
   const isFirstRender = React.useRef(true);
 
@@ -256,7 +276,7 @@ export function RetentionTable({
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-full px-3 text-xs font-semibold text-[var(--muted-ink)] hover:text-[var(--ink)]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full px-3 text-xs font-semibold text-[var(--muted-ink)] hover:text-[var(--ink)]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset</span>
@@ -282,16 +302,20 @@ export function RetentionTable({
         {/* Search, Reference Event, and Prodi Filters */}
         <div className="grid grid-cols-1 gap-3 border-t border-[var(--line)] pt-4 md:grid-cols-12">
           <div className="relative md:col-span-5">
+            <label htmlFor="crm-search-input" className="sr-only">
+              Cari peserta
+            </label>
             <Search
               className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted-ink)]"
               aria-hidden="true"
             />
             <Input
+              id="crm-search-input"
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari nama, NIM, No. WA, atau email..."
-              className="min-h-[42px] pl-9"
+              className="min-h-[44px] pl-9"
             />
           </div>
 
@@ -333,6 +357,16 @@ export function RetentionTable({
         </div>
       </div>
 
+      {correctionSuccess ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-[#b7e4f2] bg-[#e1f6fc] px-4 py-3 text-sm text-[#076982]"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{correctionSuccess}</span>
+        </div>
+      ) : null}
+
       {errorMessage ? (
         <div
           role="alert"
@@ -370,12 +404,15 @@ export function RetentionTable({
             <table className="w-full border-collapse text-left text-sm">
               <thead className="sticky top-0 z-10">
                 <tr className="border-b border-[var(--line)] bg-[#f7faff] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted-ink)]">
-                  <th className="px-4 py-3">Peserta</th>
-                  <th className="px-4 py-3">NIM</th>
-                  <th className="px-4 py-3">No. WhatsApp</th>
-                  <th className="px-4 py-3">Prodi / Instansi</th>
-                  <th className="px-4 py-3">Total Event</th>
-                  <th className="px-4 py-3">Riwayat Event</th>
+                  <th scope="col" className="px-4 py-3">Peserta</th>
+                  <th scope="col" className="px-4 py-3">NIM</th>
+                  <th scope="col" className="px-4 py-3">No. WhatsApp</th>
+                  <th scope="col" className="px-4 py-3">Prodi / Instansi</th>
+                  <th scope="col" className="px-4 py-3">Total Event</th>
+                  <th scope="col" className="px-4 py-3">Riwayat Event</th>
+                  {isSuperAdmin ? (
+                    <th scope="col" className="px-4 py-3 text-right">Aksi</th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--line)]">
@@ -422,6 +459,29 @@ export function RetentionTable({
                         </div>
                       )}
                     </td>
+                    {isSuperAdmin ? (
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCorrectionSuccess(null);
+                            setCorrectionTarget({
+                              id: p.id,
+                              nim: p.nim,
+                              whatsapp: p.whatsapp,
+                              fullName: p.fullName,
+                              email: p.email,
+                              institution: p.institution,
+                              prodi: p.prodi,
+                            });
+                          }}
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Koreksi</span>
+                        </button>
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
@@ -429,6 +489,35 @@ export function RetentionTable({
           </div>
         )}
       </div>
+
+      {isSuperAdmin && correctionTarget ? (
+        <ParticipantCorrectionModal
+          participant={correctionTarget}
+          onClose={() => setCorrectionTarget(null)}
+          onSaved={(updated) => {
+            setParticipants((prev) =>
+              prev.map((item) =>
+                item.id === updated.id
+                  ? {
+                      ...item,
+                      fullName: updated.fullName,
+                      whatsapp: updated.whatsapp,
+                      nim: updated.nim,
+                      email: updated.email,
+                      institution: updated.institution,
+                      prodi: updated.prodi,
+                    }
+                  : item,
+              ),
+            );
+            setCorrectionTarget(null);
+            setCorrectionSuccess(
+              `Identitas "${updated.fullName}" berhasil dikoreksi dan dicatat di Audit Log.`,
+            );
+            router.refresh();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

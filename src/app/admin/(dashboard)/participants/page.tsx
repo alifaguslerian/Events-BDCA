@@ -9,7 +9,7 @@ function toIsoStringSafe(value: Date | string): string {
 }
 
 export default async function AdminParticipantsPage() {
-  await requireStaffOrRedirect();
+  const staff = await requireStaffOrRedirect();
 
   const initialData = await getCachedDefaultRetentionParticipants();
 
@@ -57,6 +57,7 @@ export default async function AdminParticipantsPage() {
         availableEvents={serializedEvents}
         availableProdis={initialData.availableProdis}
         initialParticipants={serializedParticipants}
+        isSuperAdmin={staff.user.role === "SUPER_ADMIN"}
       />
     </div>
   );

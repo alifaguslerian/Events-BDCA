@@ -3,9 +3,11 @@
 import {
   ArrowUpRight,
   CalendarDays,
+  FileClock,
   LayoutDashboard,
   LogOut,
   Menu,
+  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
@@ -33,6 +35,21 @@ const NAV_ITEMS = [
     href: "/admin/participants",
     label: "Participants",
     icon: Users,
+    exact: false,
+  },
+] as const;
+
+const SUPER_ADMIN_NAV_ITEMS = [
+  {
+    href: "/admin/users",
+    label: "Akun Panitia",
+    icon: ShieldCheck,
+    exact: false,
+  },
+  {
+    href: "/admin/audit-logs",
+    label: "Audit Log",
+    icon: FileClock,
     exact: false,
   },
 ] as const;
@@ -117,6 +134,42 @@ export function AdminShell({ user, children }: AdminShellProps) {
               </Link>
             );
           })}
+
+          {user.role === "SUPER_ADMIN" ? (
+            <div className="space-y-1 pt-4">
+              <p className="px-3.5 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
+                Super Admin
+              </p>
+              {SUPER_ADMIN_NAV_ITEMS.map((item) => {
+                const active = isActive(item.href, item.exact);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={true}
+                    className={cn(
+                      "flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 text-sm font-semibold transition-colors",
+                      active
+                        ? "bg-[var(--surface-tinted)] text-[var(--accent-deep)]"
+                        : "text-[var(--muted-ink)] hover:bg-[#f7faff] hover:text-[var(--ink)]",
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        "h-4 w-4 shrink-0",
+                        active
+                          ? "text-[var(--accent-brand)]"
+                          : "text-[var(--muted-ink)]",
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : null}
 
           <div className="pt-3">
             <Link
@@ -218,6 +271,34 @@ export function AdminShell({ user, children }: AdminShellProps) {
                   </Link>
                 );
               })}
+              {user.role === "SUPER_ADMIN" ? (
+                <div className="space-y-1 border-t border-[var(--line)] pt-2">
+                  <p className="px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
+                    Super Admin
+                  </p>
+                  {SUPER_ADMIN_NAV_ITEMS.map((item) => {
+                    const active = isActive(item.href, item.exact);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        prefetch={true}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-semibold",
+                          active
+                            ? "bg-[var(--surface-tinted)] text-[var(--accent-deep)]"
+                            : "text-[var(--muted-ink)]",
+                        )}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
 
             <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-4">
@@ -233,10 +314,10 @@ export function AdminShell({ user, children }: AdminShellProps) {
                 type="button"
                 onClick={handleSignOut}
                 disabled={isLoggingOut}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[#b91c1c]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[#b91c1c] disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Keluar</span>
+                <span>{isLoggingOut ? "Keluar..." : "Keluar"}</span>
               </button>
             </div>
           </nav>
