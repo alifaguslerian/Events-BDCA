@@ -72,6 +72,7 @@ src/
 │   ├── cloudinary.ts                            # Server-side signing, folder validation, URL helpers & destroy()
 │   ├── csv.ts                                   # Safe CSV generator with formula injection escaping
 │   ├── errors.ts                                # Typed app errors (UnauthorizedError, ForbiddenError, ConflictError, etc.)
+│   ├── format.ts                                # Indonesian date/time, quota, status & OG URL formatters
 │   ├── validators/
 │   │   ├── event.ts                             # Zod schemas for events & custom_fields
 │   │   ├── registration.ts                      # Zod schemas + normalizeParticipantInput()
@@ -85,7 +86,7 @@ src/
 │       └── audit.ts                             # Centralized writeAuditLog() helper
 └── components/
     ├── ui/                                      # shadcn/ui primitives
-    ├── public/                                  # EventCard, RegistrationForm, DocGallery
+    ├── public/                                  # public-navbar, public-footer, status-badges, event-poster-fallback, quota-progress, agenda-timeline, archive-photo-card, registration-form, DocGallery
     └── admin/                                   # CustomFieldBuilder, RetentionTable, CopyWaButton, ImageUploader
 ```
 

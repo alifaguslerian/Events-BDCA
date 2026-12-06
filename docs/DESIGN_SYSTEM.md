@@ -4,8 +4,8 @@ This document is the single source of truth for the visual language, design toke
 
 ## 1. Visual Direction & Ecosystem Alignment
 - **Mode:** Strictly **Light Mode** (`color-scheme: light`, `theme-color: #f7faff`). Do not build a dark mode toggle in v1.
-- **Personality:** Clean, minimalist, high-contrast editorial & engineering aesthetic. Calm icy canvas (`#f7faff`), deep navy ink (`#101b31`), crisp `#d5e2f0` structural dividers, and focused blue-to-cyan brand accents.
-- **Consistency with `bidarcyberarmy.org`:** Shares the exact color tokens, numbered uppercase eyebrows (`01 / ...`), split-color display headlines, left-accented feature panels, soft pill badges, dark navy spotlight banners, and footer structure.
+- **Personality:** Visual-first, clean, minimalist, high-contrast event hub. Calm icy canvas (`#f7faff`), deep navy ink (`#101b31`), crisp `#d5e2f0` structural dividers, focused blue-to-cyan brand accents, and navy (`#101c33`) poster/date anchor blocks.
+- **Consistency with `bidarcyberarmy.org`:** Shares the exact color palette, typography (`Plus Jakarta Sans` + `Inter`), primary button gradient, `.webp` brand logos, and footer identity—adapted specifically for an interactive event platform (without company-profile slogan heroes, `01 / 02 /` editorial prefixes, or large promotional banners).
 - **Public vs. Admin Surface Discipline:**
   - **Public pages (`/` & `/events/[slug]`):** Use the signature soft radial blue/cyan ambient wash on `body`.
   - **Admin pages (`/admin/*`):** Use flat `#f7faff` canvas and crisp `#ffffff` surfaces **without** ambient radial washes so tables, retention filters, and forms remain sharp during long sessions.
@@ -18,7 +18,7 @@ All BDCA brand logos use `.webp` and MUST be placed inside `public/assets/`:
 | File Path | Usage |
 | --- | --- |
 | `/assets/logo-emblem.webp` | Public Navbar brand mark, Admin Sidebar/Header, `/admin/login` card header |
-| `/assets/logo-full.webp` | Public Footer horizontal logo (`Bina Darma Cyber Army`) |
+| `/assets/bdca-full-footer.webp` | Public Footer horizontal logo (`Bina Darma Cyber Army`) |
 | `/assets/bdca-emblem-96.webp` | Browser favicon & app icon (declared in `metadata.icons` inside `src/app/layout.tsx`) |
 | `/assets/og-default.png` | *(Optional fallback)* Default Open Graph image (`.png`/`.jpg`, 1200×630) if an event has no poster |
 
@@ -166,7 +166,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 ## 5. Layout, Spacing & Accessibility
 - **Container Width:** Centered container `width: min(calc(100% - 2 * var(--gutter)), 1390px)` for public pages; readable `max-w-7xl` for admin dashboard.
-- **Section Header Rhythm:** Asymmetric 2-column grid on desktop (`minmax(0, 1.75fr) minmax(0, 0.8fr)`, `align-items: end`) with numbered eyebrow (`01 / EVENT MENDATANG`, `02 / ARSIP DOKUMENTASI`) on the left and concise helper description on the right; collapses cleanly to 1 column below `700px`.
+- **Section Header Rhythm:** Clean single-row section header (`flex flex-wrap items-end justify-between gap-4`) with concise `Plus Jakarta Sans` heading (`Agenda Mendatang`, `Arsip & Dokumentasi`) paired with interactive filter pills or subtle metadata—no numbered `01 /` editorial prefixes.
 - **Touch & Focus Standards:**
   - Minimum interactive tap target: **`44px`** height on all buttons, form inputs, and mobile nav links.
   - Focus ring: `outline: 2px solid var(--accent-brand); outline-offset: 4px;` on `:focus-visible`.
@@ -177,24 +177,28 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 ## 6. Core Component Patterns
 
 ### 6.1. Public Navigation Bar
-- Height: `var(--header-height)` (`68px–96px`), transparent or subtle frosted `#f7faff/90` with bottom border `#d5e2f0` on scroll.
+- Height: `var(--header-height)` (`68px–96px`), transparent (`bg-transparent`) with no bottom border so it blends directly into `.bdca-public-canvas`.
 - **Left:** `/assets/logo-emblem.webp` (`32×32`) + bold `BDCA` wordmark + subtle divider `/ Events`.
-- **Right (Desktop):** Links (`Event Mendatang`, `Arsip`, external `bidarcyberarmy.org ↗`) + primary gradient CTA button (`Lihat Event Aktif` or `Daftar Event`).
+- **Right (Desktop):** Lean navigation links (`Agenda`, `Arsip`, external `bidarcyberarmy.org ↗`) without redundant CTA buttons cluttering the header.
 - **Mobile (`< 768px`):** Compact header with clean slide-down menu drawer.
 
-### 6.2. Featured Open Event Card (Adapted from BDCAHOOT / Certification Block)
-- Soft ice-blue surface (`#edf5fd`) with a crisp **`3px` solid left vertical accent bar** (`#0054df`).
-- Two-column desktop layout:
-  - **Left:** Category eyebrow (`EVENT TERBUKA`), bold event title, short description, audience & quota badges.
-  - **Right:** Top thin horizontal rule (`#d5e2f0`), date/location summary, and direct action links (`Detail Event →` + `Daftar Sekarang`).
+### 6.2. Next Event Spotlight (Landing Page Section 1)
+- Placed directly below the Navbar (no large slogan hero above it).
+- Clean 2-column desktop card (`#ffffff`, `border: 1px solid #d5e2f0`, `rounded-2xl`), stacking vertically on mobile:
+  - **Left (Visual Poster):** `4:5` or `1:1` poster container tailored for Instagram-ratio BDCA posters. When `poster_url` is `null`, renders **`EventPosterFallback`**—a deep navy (`#101c33`) typographic poster card with subtle blue radial depth, bold date block, BDCA emblem badge, and event title (never an empty pale box).
+  - **Right (Ticket & Action Panel):** Status pill (`Pendaftaran Dibuka`) + relative countdown (`14 hari lagi` / `Hari ini`), `Plus Jakarta Sans` title, icon metadata (WIB schedule, location, audience badge), **visual quota progress bar** (`tabular-nums`), and full-width `.btn-bdca-primary` (`Daftar Sekarang`).
 
-### 6.3. Spotlight CTA Banner (Adapted from Dark Globe Banner)
-- Rounded card (`rounded-2xl`) with dark-to-bright blue gradient (`linear-gradient(115deg, #101c33 0%, #0c3687 52%, #0054df 82%, #007891 100%)`), white display text, and `.btn-bdca-light` CTA button. Used sparingly (max 1 per public page, e.g., featured registration highlight or bottom community CTA).
+### 6.3. Agenda Mendatang (Horizontal Timeline + Filter Bar)
+- Interactive client-side filter pills (`Semua`, `Dibuka`, `Khusus UBD`, `Umum`).
+- Horizontal timeline rows (`bg-white border border-[#d5e2f0] rounded-xl`) that remain visually balanced even with only 1–2 events:
+  - **Left:** Deep navy (`#101c33`) date block showing large day number + uppercase month abbreviation (`20 DES`) in `tabular-nums`.
+  - **Center:** Event title, location, audience badge, and mini visual quota progress bar (`tabular-nums`).
+  - **Right:** Compact vertical/square poster thumbnail (or mini `EventPosterFallback`) + outline `Detail` button.
 
-### 6.4. Event Cards (Upcoming & Past Archive Grid)
-- Surface `#ffffff`, `border: 1px solid #d5e2f0`, `rounded-xl`, subtle shadow on hover (`hover:border-[#164fc2]/40 transition-colors`).
-- Poster aspect ratio `16:9` (delivered via Cloudinary `f_auto,q_auto,w_600,c_limit`).
-- Clean metadata row using `tabular-nums` for date and quota (`42 / 60 Peserta`).
+### 6.4. Arsip & Dokumentasi (Photo-First Showcase Grid)
+- Distinct 2-column grid of landscape photo cards (`aspect-[16/10]`, `rounded-xl overflow-hidden`).
+- Image priority: first uploaded photo from `event_documentations` → `poster_url` → rich navy (`#101c33`) typographic archive fallback.
+- Top-right pill showing photo count (`X Foto` or `Arsip`) and a high-contrast dark gradient scrim at the bottom for title, month/year, and participant count (`tabular-nums`).
 
 ### 6.5. Status & Audience Pill Badges
 Always use soft tinted pills (`rounded-full px-3 py-1 text-xs font-semibold border`):
@@ -215,7 +219,7 @@ Always use soft tinted pills (`rounded-full px-3 py-1 text-xs font-semibold bord
 
 ### 6.7. Public Footer
 - Separated by `1px solid #d5e2f0` top rule on `#f7faff`.
-- **Left Column:** `/assets/logo-full.webp` + `Universitas Bina Darma · Palembang, Indonesia`.
+- **Left Column:** `/assets/bdca-full-footer.webp` + `Universitas Bina Darma · Palembang, Indonesia`.
 - **Middle Column (`EXPLORE`):** Event Mendatang, Arsip Dokumentasi, Web Utama BDCA (`bidarcyberarmy.org`).
 - **Right Column (`FIND US`):** GitHub, Instagram, `bidarcyberarmy.org`, Email BDCA.
 

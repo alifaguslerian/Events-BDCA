@@ -54,11 +54,10 @@ Previously, Bina Darma Cyber Army (BDCA) managed event registrations using stand
 ### 3.2. Hybrid Audience Mode & Dynamic Registration Form
 Each event is configured by an Admin with an `audience_type`:
 1. **`CAMPUS_ONLY` (Internal Mahasiswa UBD):**
-   - **Required Core Fields:** `NIM`, `Full Name`, `WhatsApp Number`, `Email`, `Program Studi` (dropdown/input).
+   - **Required Core Fields:** `Full Name`, `NIM`, `WhatsApp Number`, `Program Studi` (`Email` optional / omitted on public form to keep mobile registration fast).
    - `institution` is automatically set to `'Universitas Bina Darma'`.
 2. **`PUBLIC` (Terbuka untuk Umum):**
-   - **Required Core Fields:** `Full Name`, `WhatsApp Number`, `Email`, `Instansi / Asal` (e.g., Mahasiswa Kampus Lain, Umum, Siswa).
-   - `NIM` is hidden/omitted (`NULL`).
+   - **Required Core Fields:** `Full Name`, `WhatsApp Number`, `Instansi / Asal` (e.g., Mahasiswa Kampus Lain, Umum, Siswa; `NIM` and `Email` omitted on public form).
 3. **Dynamic Event-Specific Custom Fields (`custom_fields` JSONB):**
    - Admins can attach optional extra questions per event (e.g., `text`, `textarea`, `select`, `url` for proof of Instagram follow/story share).
    - Answers are stored per registration in `event_registrations.custom_answers` so the master `participants` schema remains clean.

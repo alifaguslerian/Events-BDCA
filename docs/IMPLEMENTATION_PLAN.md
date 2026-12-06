@@ -101,16 +101,17 @@ This document is the step-by-step execution roadmap for coding agents. Work **st
 - Ensure form **preserves all user inputs** on HTTP 409 conflict or network failure, disables submit button while in-flight, and displays clear Indonesian inline alerts and success confirmation.
 
 ### Expected Files
-- `src/app/(public)/page.tsx`
-- `src/app/(public)/events/[slug]/page.tsx`
-- `src/components/public/EventCard.tsx`, `src/components/public/RegistrationForm.tsx`
+- `src/app/(public)/layout.tsx`, `src/app/(public)/page.tsx`, `src/app/(public)/events/[slug]/page.tsx`
+- `src/lib/format.ts`
+- `src/components/public/public-navbar.tsx`, `src/components/public/public-footer.tsx`, `src/components/public/status-badges.tsx`
+- `src/components/public/event-poster-fallback.tsx`, `src/components/public/quota-progress.tsx`, `src/components/public/agenda-timeline.tsx`, `src/components/public/archive-photo-card.tsx`, `src/components/public/registration-form.tsx`
 
 ### Checklist & Acceptance Criteria
-- [ ] Clean, minimalist, high-contrast aesthetic (strictly adhering to `AGENTS.md` UI blacklist).
-- [ ] Fully usable on 360px–430px mobile viewports.
-- [ ] All user-facing copy, labels, and error alerts are in natural Indonesian.
-- [ ] `generateMetadata()` outputs valid Open Graph title, description, and image URL.
-- [ ] Form retains entered values when a 409 conflict or network error occurs.
+- [x] Clean, minimalist, high-contrast aesthetic (strictly adhering to `AGENTS.md` UI blacklist).
+- [x] Fully usable on 360px–430px mobile viewports.
+- [x] All user-facing copy, labels, and error alerts are in natural Indonesian.
+- [x] `generateMetadata()` outputs valid Open Graph title, description, and image URL.
+- [x] Form retains entered values when a 409 conflict or network error occurs.
 
 ### Verification Gate
 - `npx tsc --noEmit`
