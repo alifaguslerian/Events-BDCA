@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "db:bootstrap-admin": "tsx src/db/bootstrap-admin.ts"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.18",
