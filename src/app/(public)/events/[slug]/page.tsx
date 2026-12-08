@@ -206,10 +206,10 @@ export default async function PublicEventDetailPage({
         <span>Kembali ke Daftar Event</span>
       </Link>
 
-      <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
-        {/* Left Column: Visual Poster, About Card & Recap Gallery */}
-        <div className="space-y-6 lg:col-span-7">
-          {/* Sharp Event Poster (preserves full 4:5 IG poster without cropping) */}
+      {/* Row 1: Responsive Split Hero — Stacked on Mobile, Balanced 5:7 on Desktop */}
+      <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+        {/* Left: Sharp Event Poster (preserves full 4:5 IG poster without cropping) */}
+        <div className="lg:col-span-5">
           <div
             className={`relative w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[#101c33] shadow-xs ${
               event.posterUrl
@@ -223,8 +223,8 @@ export default async function PublicEventDetailPage({
                 alt={`Poster ${event.title}`}
                 width={1080}
                 height={1350}
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="mx-auto max-h-[640px] w-full object-contain"
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="mx-auto max-h-[560px] w-full object-contain"
                 priority
               />
             ) : (
@@ -237,99 +237,197 @@ export default async function PublicEventDetailPage({
               />
             )}
           </div>
+        </div>
 
-          {/* About Event Card */}
-          <section className="space-y-5 rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-7">
-            <div className="space-y-3 border-b border-[var(--line)] pb-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <EventStatusBadge status={displayStatus} />
-                <AudienceBadge audienceType={event.audienceType} />
-              </div>
-
-              <h1
-                className="font-display font-extrabold tracking-[-0.04em] text-[var(--ink)] [text-wrap:balance]"
-                style={{
-                  fontSize: "clamp(1.6rem, 2.8vw, 2.35rem)",
-                  lineHeight: 1.15,
-                }}
-              >
-                {event.title}
-              </h1>
+        {/* Right: Title, Key Metadata & Integrated Status/Action Panel */}
+        <section className="flex flex-col gap-5 rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-7 lg:col-span-7">
+          <div className="space-y-3 border-b border-[var(--line)] pb-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <EventStatusBadge status={displayStatus} />
+              <AudienceBadge audienceType={event.audienceType} />
             </div>
 
-            {/* Key Metadata */}
-            <dl className="grid grid-cols-1 gap-4 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 sm:grid-cols-3">
-              <div className="flex items-start gap-2.5">
-                <Calendar
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brand)]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
-                    Jadwal
-                  </dt>
-                  <dd className="mt-0.5 text-sm font-semibold text-[var(--ink)] tabular-nums">
-                    {formatEventDate(event.eventDate)}
-                  </dd>
-                  <dd className="text-xs text-[var(--muted-ink)] tabular-nums">
-                    {formatEventTimeWib(event.eventDate)}
-                  </dd>
-                </div>
-              </div>
+            <h1
+              className="font-display font-extrabold tracking-[-0.04em] text-[var(--ink)] [text-wrap:balance]"
+              style={{
+                fontSize: "clamp(1.6rem, 2.6vw, 2.25rem)",
+                lineHeight: 1.15,
+              }}
+            >
+              {event.title}
+            </h1>
+          </div>
 
-              <div className="flex items-start gap-2.5">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brand)]"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
-                    Lokasi
-                  </dt>
-                  <dd className="mt-0.5 text-sm font-semibold text-[var(--ink)]">
-                    {event.location}
-                  </dd>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5">
-                <Users
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brand)]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
-                    Audiens
-                  </dt>
-                  <dd className="mt-0.5 text-sm font-semibold text-[var(--ink)]">
-                    {getAudienceLabel(event.audienceType)}
-                  </dd>
-                </div>
-              </div>
-            </dl>
-
-            <div>
-              <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
-                Tentang Kegiatan
-              </h2>
-              <div className="mt-3 space-y-3 text-sm leading-relaxed whitespace-pre-line text-[var(--muted-ink)] sm:text-base">
-                {event.description}
+          {/* Key Metadata */}
+          <dl className="grid grid-cols-1 gap-4 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 sm:grid-cols-3">
+            <div className="flex items-start gap-2.5">
+              <Calendar
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brand)]"
+                aria-hidden="true"
+              />
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
+                  Jadwal
+                </dt>
+                <dd className="mt-0.5 text-sm font-semibold text-[var(--ink)] tabular-nums">
+                  {formatEventDate(event.eventDate)}
+                </dd>
+                <dd className="text-xs text-[var(--muted-ink)] tabular-nums">
+                  {formatEventTimeWib(event.eventDate)}
+                </dd>
               </div>
             </div>
-          </section>
 
-          {/* Post-Event Documentation & Recap (When COMPLETED) */}
-          {event.status === "COMPLETED" ? (
-            <section className="space-y-5 rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-7">
-              <div className="space-y-1 border-b border-[var(--line)] pb-4">
-                <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">
-                  Rekap &amp; Dokumentasi
+            <div className="flex items-start gap-2.5">
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brand)]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
+                  Lokasi
+                </dt>
+                <dd className="mt-0.5 text-sm font-semibold text-[var(--ink)]">
+                  {event.location}
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <Users
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-brand)]"
+                aria-hidden="true"
+              />
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
+                  Audiens
+                </dt>
+                <dd className="mt-0.5 text-sm font-semibold text-[var(--ink)]">
+                  {getAudienceLabel(event.audienceType)}
+                </dd>
+              </div>
+            </div>
+          </dl>
+
+          {/* Status & Action Strip */}
+          {event.status === "OPEN" && isQuotaFull ? (
+            <div className="space-y-4 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-5">
+              <div>
+                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
+                  Kuota Peserta Sudah Penuh
                 </h2>
-                <p className="text-xs text-[var(--muted-ink)]">
-                  Ringkasan kegiatan dan galeri foto pasca-event.
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-ink)]">
+                  Seluruh slot untuk kegiatan ini telah terisi. Pantau jadwal
+                  kegiatan BDCA berikutnya di halaman utama.
                 </p>
               </div>
+              <Link
+                href="/"
+                className="btn-bdca-primary inline-flex w-full items-center justify-center px-5 text-sm sm:w-auto"
+              >
+                Lihat Event Lainnya
+              </Link>
+            </div>
+          ) : event.status === "CLOSED" ? (
+            <div className="space-y-4 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-5">
+              <div>
+                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
+                  Pendaftaran Telah Ditutup
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-ink)]">
+                  Masa pendaftaran untuk event ini sudah berakhir. Hubungi
+                  panitia BDCA jika kamu memiliki pertanyaan mengenai kehadiran.
+                </p>
+              </div>
+              <Link
+                href="/"
+                className="btn-bdca-primary inline-flex w-full items-center justify-center px-5 text-sm sm:w-auto"
+              >
+                Lihat Event Lainnya
+              </Link>
+            </div>
+          ) : event.status === "CANCELLED" ? (
+            <div className="space-y-4 rounded-xl border border-[#fecaca] bg-[#fef2f2] p-5">
+              <div>
+                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[#991b1b]">
+                  Event Ini Dibatalkan
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#991b1b]">
+                  Mohon maaf, kegiatan ini dibatalkan oleh panitia. Pantau
+                  jadwal terbaru BDCA di halaman utama.
+                </p>
+              </div>
+              <Link
+                href="/"
+                className="btn-bdca-primary inline-flex w-full items-center justify-center px-5 text-sm sm:w-auto"
+              >
+                Kembali ke Beranda
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-4 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-5">
+              <div>
+                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
+                  Kegiatan Telah Selesai
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-ink)]">
+                  Diikuti oleh{" "}
+                  <span className="font-semibold text-[var(--ink)] tabular-nums">
+                    {event.registeredCount} peserta
+                  </span>
+                  . Kamu dapat membaca ringkasan kegiatan dan melihat
+                  dokumentasi pada bagian di bawah.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/#agenda"
+                  className="btn-bdca-primary inline-flex w-full items-center justify-center px-5 text-sm sm:w-auto"
+                >
+                  Lihat Agenda Mendatang
+                </Link>
+                {event.materialUrl ? (
+                  <a
+                    href={event.materialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white px-4 text-sm font-semibold text-[var(--accent-deep)] transition-colors hover:border-[var(--accent-brand)] sm:w-auto"
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span>Akses Materi / Rekaman</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
 
+      {/* Row 2: Full-Width Editorial Content (Zero Empty Sidebar Void on Desktop) */}
+      <div className="mt-6 space-y-6">
+        <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
+          <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)] sm:text-xl">
+            Tentang Kegiatan
+          </h2>
+          <div className="mt-3 max-w-3xl space-y-3 text-sm leading-relaxed whitespace-pre-line text-[var(--muted-ink)] sm:text-base">
+            {event.description}
+          </div>
+        </section>
+
+        {/* Post-Event Documentation & Recap (When COMPLETED) */}
+        {event.status === "COMPLETED" ? (
+          <section className="space-y-5 rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
+            <div className="space-y-1 border-b border-[var(--line)] pb-4">
+              <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">
+                Rekap &amp; Dokumentasi
+              </h2>
+              <p className="text-xs text-[var(--muted-ink)]">
+                Ringkasan kegiatan dan galeri foto pasca-event.
+              </p>
+            </div>
+
+            <div className="max-w-3xl">
               {event.recapSummary ? (
                 <MarkdownRecap content={event.recapSummary} />
               ) : (
@@ -337,132 +435,23 @@ export default async function PublicEventDetailPage({
                   Ringkasan kegiatan belum ditambahkan oleh panitia.
                 </p>
               )}
+            </div>
 
-              {event.materialUrl ? (
-                <div>
-                  <a
-                    href={event.materialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-tinted)] px-4 text-sm font-semibold text-[var(--accent-deep)] transition-colors hover:border-[var(--accent-brand)]"
-                  >
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    <span>Akses Materi / Rekaman</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </div>
-              ) : null}
-
-              {docs.length > 0 ? (
-                <DocGallery eventTitle={event.title} items={docs} />
-              ) : (
-                <div className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-5 text-sm text-[var(--muted-ink)]">
-                  <ImageIcon
-                    className="h-5 w-5 shrink-0 text-[var(--accent-brand)]"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Foto dokumentasi kegiatan ini sedang disiapkan oleh panitia.
-                  </span>
-                </div>
-              )}
-            </section>
-          ) : null}
-        </div>
-
-        {/* Right Column (Sticky): Registration Form or Status Panel */}
-        <aside className="space-y-4 lg:sticky lg:top-8 lg:col-span-5">
-          {event.status === "OPEN" && !isQuotaFull ? (
-            <RegistrationForm
-              eventSlug={event.slug}
-              eventTitle={event.title}
-              eventDateLabel={dateTimeLabel}
-              eventLocation={event.location}
-              audienceType={event.audienceType}
-              customFields={event.customFields ?? []}
-            />
-          ) : event.status === "OPEN" && isQuotaFull ? (
-            <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-white p-6">
-              <EventStatusBadge status="CLOSED" />
-              <div>
-                <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">
-                  Kuota Peserta Sudah Penuh
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted-ink)]">
-                  Seluruh slot untuk kegiatan ini telah terisi. Pantau jadwal
-                  kegiatan BDCA berikutnya di halaman utama.
-                </p>
+            {docs.length > 0 ? (
+              <DocGallery eventTitle={event.title} items={docs} />
+            ) : (
+              <div className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-5 text-sm text-[var(--muted-ink)]">
+                <ImageIcon
+                  className="h-5 w-5 shrink-0 text-[var(--accent-brand)]"
+                  aria-hidden="true"
+                />
+                <span>
+                  Foto dokumentasi kegiatan ini sedang disiapkan oleh panitia.
+                </span>
               </div>
-              <Link
-                href="/"
-                className="btn-bdca-primary flex w-full items-center justify-center px-4 text-sm"
-              >
-                Lihat Event Lainnya
-              </Link>
-            </div>
-          ) : event.status === "CLOSED" ? (
-            <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-white p-6">
-              <EventStatusBadge status="CLOSED" />
-              <div>
-                <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">
-                  Pendaftaran Telah Ditutup
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted-ink)]">
-                  Masa pendaftaran untuk event ini sudah berakhir. Hubungi
-                  panitia BDCA jika kamu memiliki pertanyaan mengenai kehadiran.
-                </p>
-              </div>
-              <Link
-                href="/"
-                className="btn-bdca-primary flex w-full items-center justify-center px-4 text-sm"
-              >
-                Lihat Event Lainnya
-              </Link>
-            </div>
-          ) : event.status === "CANCELLED" ? (
-            <div className="space-y-4 rounded-2xl border border-[#fecaca] bg-[#fef2f2] p-6">
-              <EventStatusBadge status="CANCELLED" />
-              <div>
-                <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#991b1b]">
-                  Event Ini Dibatalkan
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#991b1b]">
-                  Mohon maaf, kegiatan ini dibatalkan oleh panitia. Pantau
-                  jadwal terbaru BDCA di halaman utama.
-                </p>
-              </div>
-              <Link
-                href="/"
-                className="btn-bdca-primary flex w-full items-center justify-center px-4 text-sm"
-              >
-                Kembali ke Beranda
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-white p-6">
-              <EventStatusBadge status="COMPLETED" />
-              <div>
-                <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">
-                  Kegiatan Telah Selesai
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted-ink)]">
-                  Diikuti oleh{" "}
-                  <span className="font-semibold text-[var(--ink)] tabular-nums">
-                    {event.registeredCount} peserta
-                  </span>
-                  . Kamu dapat membaca ringkasan dan melihat dokumentasi pada
-                  halaman ini.
-                </p>
-              </div>
-              <Link
-                href="/#agenda"
-                className="btn-bdca-primary flex w-full items-center justify-center px-4 text-sm"
-              >
-                Lihat Agenda Mendatang
-              </Link>
-            </div>
-          )}
-        </aside>
+            )}
+          </section>
+        ) : null}
       </div>
     </div>
   );

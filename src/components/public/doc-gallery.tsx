@@ -91,7 +91,7 @@ export function DocGallery({ eventTitle, items }: DocGalleryProps) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((doc, index) => (
           <figure
             key={doc.id}
@@ -110,7 +110,7 @@ export function DocGallery({ eventTitle, items }: DocGalleryProps) {
                 src={resolveResponsiveImageUrl(doc.imageUrl, 600)}
                 alt={doc.caption ?? `Dokumentasi ${eventTitle} #${index + 1}`}
                 fill
-                sizes="(max-width: 640px) 100vw, 50vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.02]"
               />
             </button>
